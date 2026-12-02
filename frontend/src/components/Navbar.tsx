@@ -300,10 +300,13 @@ export const Navbar: React.FC<Props> = ({
         }`}
         aria-hidden={!drawerOpen}
       >
-        {/* Transparent click-to-dismiss backdrop */}
+        {/* Semi-transparent lightly blurred backdrop */}
         <div
           onClick={() => setDrawerOpen(false)}
-          className="fixed inset-0 bg-transparent"
+          style={{
+            backgroundColor: theme === 'dark' ? 'rgba(2, 6, 23, 0.30)' : 'rgba(15, 23, 42, 0.08)',
+          }}
+          className="fixed inset-0 backdrop-blur-[3px]"
         />
 
         {/* Sliding Drawer Panel */}
