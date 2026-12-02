@@ -101,9 +101,10 @@ class WaterMLService:
             except Exception as e:
                 print(f"[WaterMLService] Error loading benchmark JSON: {e}")
 
-        # 5. Load Migsun Vilaasa Household Datasets (Baseline & Timeseries)
+        # 5. Load Migsun Vilaasa Household Datasets (Baseline, Residents & Timeseries)
         self.flats_baseline_path = os.path.join(self.base_dir, "datasets", "processed", "migsun_vilaasa_baseline_end_use.csv")
         self.flats_timeseries_path = os.path.join(self.base_dir, "datasets", "processed", "migsun_vilaasa_daily_timeseries.csv")
+        self.flats_residents_path = os.path.join(self.base_dir, "datasets", "processed", "migsun_vilaasa_100_residents.csv")
 
         self.flats_baseline_df: Optional[pd.DataFrame] = None
         if os.path.exists(self.flats_baseline_path):
@@ -111,6 +112,13 @@ class WaterMLService:
                 self.flats_baseline_df = pd.read_csv(self.flats_baseline_path)
             except Exception as e:
                 print(f"[WaterMLService] Error loading flats baseline: {e}")
+
+        self.flats_residents_df: Optional[pd.DataFrame] = None
+        if os.path.exists(self.flats_residents_path):
+            try:
+                self.flats_residents_df = pd.read_csv(self.flats_residents_path)
+            except Exception as e:
+                print(f"[WaterMLService] Error loading flats residents: {e}")
 
         self.flats_timeseries_df: Optional[pd.DataFrame] = None
         if os.path.exists(self.flats_timeseries_path):
@@ -221,15 +229,36 @@ class WaterMLService:
         return results
 
     def get_all_flats(self) -> List[Dict[str, Any]]:
-        """Returns metadata and baseline end-use audit for all 20 Migsun Vilaasa flats."""
+        """Returns metadata, resident breakdown, and baseline end-use audit for all 20 Migsun Vilaasa flats."""
         if self.flats_baseline_df is None:
             return []
         results = []
         for _, row in self.flats_baseline_df.iterrows():
             fid = str(row["Flat_ID"])
             occ = int(row["Occupants"])
+            ftype = str(row["Family_Type"]) if "Family_Type" in row else ("Joint" if occ >= 6 else "Nuclear")
+            residents = []
+            if self.flats_residents_df is not None:
+                res_sub = self.flats_residents_df[self.flats_residents_df["Flat_ID"] == fid].sort_values("member_number_in_family")
+                for _, rr in res_sub.iterrows():
+                    residents.append({
+                        "resident_unit": str(rr["Resident_Unit"]),
+                        "member_number": int(rr["member_number_in_family"]),
+                        "daily_total_litres": float(rr["daily_total_litres"]),
+                        "bathing_l": float(rr["bathing_l_day"]),
+                        "toilet_flushing_l": float(rr["toilet_flushing_l_day"]),
+                        "washing_clothes_l": float(rr["washing_clothes_l_day"]),
+                        "washing_utensils_l": float(rr["washing_utensils_l_day"]),
+                        "house_cleaning_l": float(rr["house_cleaning_l_day"]),
+                        "drinking_l": float(rr["drinking_l_day"]),
+                        "cooking_l": float(rr["cooking_l_day"]),
+                        "monthly_total_litres_30d": float(rr["monthly_total_litres_30d"]),
+                        "lpcd": float(rr["lpcd"]),
+                    })
+
             results.append({
                 "flat_id": fid,
+                "family_type": ftype,
                 "occupants": occ,
                 "tier": str(row["Usage_Category"]),
                 "daily_liters": float(row["Total_House_Daily_L"]),
@@ -246,7 +275,8 @@ class WaterMLService:
                     "house_cleaning_l": float(row["House_Cleaning_L"]),
                     "drinking_l": float(row["Drinking_L"]),
                     "cooking_l": float(row["Cooking_L"]),
-                }
+                },
+                "residents": residents,
             })
         return results
 
@@ -534,7 +564,7 @@ class WaterMLService:
             })
 
         return {
-            "evaluation_date": "2026-11-04 21:50:00",
+            "evaluation_date": self.audit_metrics.get("audit_timestamp", "2026-12-02"),
             "champion_algorithm": "Random Forest",
             "models": items
         }

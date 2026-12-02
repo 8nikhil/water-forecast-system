@@ -71,6 +71,7 @@ export const DashboardView: React.FC<Props> = ({
 
   const complexAggregateFlat: VilaasaFlat = {
     flat_id: 'ALL_VILAASA',
+    family_type: '10 Nuclear + 10 Joint',
     occupants: totalOccupants,
     tier: 'Complex Aggregate',
     daily_liters: totalDailyLiters,
@@ -142,7 +143,7 @@ export const DashboardView: React.FC<Props> = ({
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Real-time smart meter telemetry for {selectedZoneId === 'ALL_VILAASA' ? 'Migsun Vilaasa Complex (20 Flats)' : `Flat ${selectedZoneId} (${selectedFlat.occupants} Occupants)`} with Form-1A design benchmarks and AI Ridge predictions.
+            Real-time smart meter telemetry for {selectedZoneId === 'ALL_VILAASA' ? `Migsun Vilaasa Complex (20 Flats · ${totalOccupants} Residents)` : `Flat ${selectedZoneId} (${selectedFlat.family_type} · ${selectedFlat.occupants} Occupants)`} with Form-1A design benchmarks and trained {VILAASA_MODEL_METRICS.algorithm} predictions.
           </p>
         </div>
 
@@ -155,11 +156,11 @@ export const DashboardView: React.FC<Props> = ({
             className="bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-500"
           >
             <option value="ALL_VILAASA">
-              Migsun Vilaasa (Total Complex - 78 Occupants)
+              Migsun Vilaasa (All 20 Flats - {totalOccupants} Residents)
             </option>
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id}>
-                Flat {f.flat_id} ({f.occupants} Occ - {f.tier})
+                Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ - {f.tier})
               </option>
             ))}
           </select>
@@ -224,11 +225,11 @@ export const DashboardView: React.FC<Props> = ({
             <Award className="w-4 h-4 text-sky-400" />
           </div>
           <div className="text-2xl font-black text-cyan-400">
-            97.14% <span className="text-xs font-semibold text-slate-400">R² Score</span>
+            {VILAASA_MODEL_METRICS.r2_percentage}% <span className="text-xs font-semibold text-slate-400">R² Score</span>
           </div>
           <div className="text-[11px] text-emerald-400 font-semibold mt-2 flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>MAE: 17.60 L (±5.43% MAPE)</span>
+            <span>MAE: {VILAASA_MODEL_METRICS.mae_litres.toFixed(2)} L (±{VILAASA_MODEL_METRICS.mape_pct}% MAPE)</span>
           </div>
         </div>
 
@@ -241,11 +242,11 @@ export const DashboardView: React.FC<Props> = ({
             <Flame className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-2xl font-black text-amber-400">
-            {selectedFlat.occupants} Occupants
+            {selectedFlat.occupants} Residents
           </div>
           <div className="text-[11px] text-slate-400 mt-2 flex items-center justify-between">
-            <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">{selectedFlat.tier} Usage Tier</span>
-            <span className="text-slate-300 font-semibold">Tmax: 30.4°C</span>
+            <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">{selectedFlat.family_type} · {selectedFlat.tier}</span>
+            <span className="text-slate-300 font-semibold">30d: {selectedFlat.monthly_liters.toLocaleString()} L</span>
           </div>
         </div>
 
@@ -284,7 +285,7 @@ export const DashboardView: React.FC<Props> = ({
                 {selectedZoneId === 'ALL_VILAASA' ? 'Migsun Vilaasa Complex' : `Flat ${selectedZoneId}`} Daily Consumption vs Form-1A Design Benchmark (86 LPCD)
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Telemetry for Oct 01–30, 2026: Solid line is actual consumption, dashed green is Form-1A design limit ({selectedFlat.form1a_target_liters} L), purple is Ridge AI forecast.
+                Telemetry for Oct 01–30, 2026: Solid line is actual consumption, dashed green is Form-1A design limit ({selectedFlat.form1a_target_liters} L), purple is {VILAASA_MODEL_METRICS.algorithm} forecast.
               </p>
             </div>
 
@@ -329,7 +330,7 @@ export const DashboardView: React.FC<Props> = ({
                   }}
                   formatter={(val: any, name: string) => {
                     if (name === 'actual_liters') return [`${val} Litres`, 'Actual Consumption'];
-                    if (name === 'predicted_liters') return [`${val} Litres`, 'Ridge AI Prediction'];
+                    if (name === 'predicted_liters') return [`${val} Litres`, `${VILAASA_MODEL_METRICS.algorithm} Forecast`];
                     if (name === 'form1a_target_liters') return [`${val} Litres`, 'Form-1A Design Limit (86 LPCD)'];
                     return [val, name];
                   }}
@@ -379,7 +380,7 @@ export const DashboardView: React.FC<Props> = ({
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-0.5 border-t-2 border-dashed border-purple-400 inline-block" />
-              <span className="text-slate-300 font-medium">Ridge AI Model Prediction (97.14% R²)</span>
+              <span className="text-slate-300 font-medium">{VILAASA_MODEL_METRICS.algorithm} Prediction ({VILAASA_MODEL_METRICS.r2_percentage}% R²)</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-0.5 border-t-2 border-dashed border-emerald-400 inline-block" />
@@ -420,8 +421,8 @@ export const DashboardView: React.FC<Props> = ({
                     <BarChart2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-white block">Historical Trends</span>
-                    <span className="text-[10px] text-slate-400">Pan-India extraction & bulk supply</span>
+                    <span className="text-xs font-bold text-white block">Usage Trends</span>
+                    <span className="text-[10px] text-slate-400">20 flats · 100 residents telemetry</span>
                   </div>
                 </div>
                 <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-sky-400 transition" />
@@ -531,6 +532,58 @@ export const DashboardView: React.FC<Props> = ({
           </div>
         </div>
       </div>
+
+      {/* Per-Resident Activity Consumption Table (when individual flat selected) */}
+      {selectedZoneId !== 'ALL_VILAASA' && selectedFlat.residents && selectedFlat.residents.length > 0 && (
+        <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                <Users className="w-4 h-4 text-sky-400" />
+                Flat {selectedZoneId} — Resident-Level Daily & 30-Day Activity Breakdown ({selectedFlat.family_type} · {selectedFlat.occupants} Members)
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Individual member contributions summing to Flat {selectedZoneId}'s {selectedFlat.daily_liters} L/day ({selectedFlat.monthly_liters.toLocaleString()} L / 30d).
+              </p>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
+                  <th className="py-2.5 px-3">Flat Member</th>
+                  <th className="py-2.5 px-3 text-right">Bathing</th>
+                  <th className="py-2.5 px-3 text-right">Toilet Flush</th>
+                  <th className="py-2.5 px-3 text-right">Clothes</th>
+                  <th className="py-2.5 px-3 text-right">Utensils</th>
+                  <th className="py-2.5 px-3 text-right">Cleaning</th>
+                  <th className="py-2.5 px-3 text-right">Drinking</th>
+                  <th className="py-2.5 px-3 text-right">Cooking</th>
+                  <th className="py-2.5 px-3 text-right">Daily Total</th>
+                  <th className="py-2.5 px-3 text-right">30-Day Total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60 font-mono">
+                {selectedFlat.residents.map((res) => (
+                  <tr key={res.resident_unit} className="hover:bg-slate-800/30 transition">
+                    <td className="py-2.5 px-3 font-sans font-semibold text-white">{res.resident_unit}</td>
+                    <td className="py-2.5 px-3 text-right text-slate-300">{res.bathing_l} L</td>
+                    <td className="py-2.5 px-3 text-right text-slate-300">{res.toilet_flushing_l} L</td>
+                    <td className="py-2.5 px-3 text-right text-slate-300">{res.washing_clothes_l} L</td>
+                    <td className="py-2.5 px-3 text-right text-slate-300">{res.washing_utensils_l} L</td>
+                    <td className="py-2.5 px-3 text-right text-slate-300">{res.house_cleaning_l} L</td>
+                    <td className="py-2.5 px-3 text-right text-slate-300">{res.drinking_l} L</td>
+                    <td className="py-2.5 px-3 text-right text-slate-300">{res.cooking_l} L</td>
+                    <td className="py-2.5 px-3 text-right font-bold text-cyan-400">{res.daily_total_litres} L</td>
+                    <td className="py-2.5 px-3 text-right text-emerald-400">{res.monthly_total_litres_30d.toLocaleString()} L</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
     </div>
   );

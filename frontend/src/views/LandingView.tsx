@@ -40,6 +40,8 @@ import {
   Zap
 } from 'lucide-react';
 
+import { VILAASA_MODEL_METRICS } from '../data/migsunVilaasaData';
+
 interface Props {
   onExploreApp: (role: 'resident' | 'utility_admin') => void;
   onOpenSimulator: () => void;
@@ -139,16 +141,16 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
           <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
             {/* Card 1 */}
             <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-sm transition">
-              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">97.14%</p>
+              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">{VILAASA_MODEL_METRICS.r2_percentage}%</p>
               <h4 className="text-sm font-bold text-slate-900 mt-1.5">Forecast accuracy</h4>
-              <p className="text-xs text-slate-500 mt-0.5">Migsun Vilaasa holdout (±17.6L MAE)</p>
+              <p className="text-xs text-slate-500 mt-0.5">Migsun Vilaasa holdout (±{VILAASA_MODEL_METRICS.mae_litres}L MAE)</p>
             </div>
 
             {/* Card 2 */}
             <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-sm transition">
               <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">20 flats</p>
               <h4 className="text-sm font-bold text-slate-900 mt-1.5">Houses monitored</h4>
-              <p className="text-xs text-slate-500 mt-0.5">Migsun Vilaasa baseline</p>
+              <p className="text-xs text-slate-500 mt-0.5">{VILAASA_MODEL_METRICS.total_residents} residents (Nuclear &amp; Joint)</p>
             </div>
 
             {/* Card 3 */}
@@ -606,10 +608,10 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
                 2. AI Analyzes & Predicts
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Our Ridge Regression champion and machine learning ensemble evaluate autoregressive lag patterns, rolling 7-day moving averages, household occupancy, and climatic conditions to forecast water consumption with 97.14% R² precision.
+                Our {VILAASA_MODEL_METRICS.algorithm} champion and machine learning ensemble evaluate autoregressive lag patterns, rolling 7-day moving averages, Nuclear/Joint household occupancy, and climatic conditions to forecast water consumption with {VILAASA_MODEL_METRICS.r2_percentage}% R² precision.
               </p>
               <div className="pt-2 border-t border-slate-100 text-[11px] text-blue-600 font-semibold">
-                Holds a verifiable 17.60 L/day MAE error bound.
+                Holds a verifiable {VILAASA_MODEL_METRICS.mae_litres.toFixed(2)} L/day MAE error bound.
               </div>
             </div>
 
@@ -686,10 +688,10 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
           </div>
 
           <div className="p-6 rounded-2xl bg-white border border-slate-200/90 text-center shadow-xs hover:shadow-md transition">
-            <p className="text-4xl font-extrabold text-blue-600 font-mono mb-2">20</p>
-            <h3 className="text-sm font-bold text-slate-900 mb-1">Residential Flats Monitored</h3>
+            <p className="text-4xl font-extrabold text-blue-600 font-mono mb-2">20 / 100</p>
+            <h3 className="text-sm font-bold text-slate-900 mb-1">Flats &amp; Residents Monitored</h3>
             <p className="text-xs text-slate-500">
-              Across Towers A, B, C, and D in Sector ETA-2, Greater Noida.
+              10 Nuclear (4 occ) + 10 Joint (6 occ) households across Towers A–D.
             </p>
           </div>
 
@@ -713,7 +715,7 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
               <span className="text-xs font-bold text-slate-900">Municipal Water Authority Application</span>
             </div>
             <p className="text-xs text-slate-600 italic mb-4 leading-relaxed">
-              "By combining 97.14% accurate forecasting with night pressure moderation, we stabilized distribution in low-pressure districts and cut burst occurrences during monsoon shifts."
+              "By combining {VILAASA_MODEL_METRICS.r2_percentage}% accurate forecasting with night pressure moderation, we stabilized distribution in low-pressure zones and prevented wasteful consumption surges."
             </p>
             <span className="text-[11px] font-semibold text-slate-500 block">— Chief Distribution Engineer, Indian Municipal Water Board</span>
           </div>
@@ -956,10 +958,10 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
                 <span>8 Min Read</span>
               </div>
               <h3 className="text-base font-bold text-slate-900 mb-2 leading-snug">
-                Machine Learning vs. Traditional ARIMA: 97.14% Accuracy Benchmark
+                Machine Learning vs. Traditional ARIMA: {VILAASA_MODEL_METRICS.r2_percentage}% Accuracy Benchmark
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                Deep dive into our 5-model benchmark across Migsun Vilaasa 20 Households dataset. Why Ridge and ensemble regressors deliver precision on real residential telemetry.
+                Deep dive into our 5-model benchmark across 100 residents &amp; 20 Migsun Vilaasa flats. Why {VILAASA_MODEL_METRICS.algorithm} and ensemble regressors deliver precision on residential telemetry.
               </p>
             </div>
             <button

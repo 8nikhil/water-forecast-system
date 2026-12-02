@@ -1,6 +1,10 @@
-Parameter / Scenario,Per Head / Day (LPCD),4-Member Family / Day (L),4-Member Family / 30 Days (L),Source in Report
-Migsun Vilaasa Design Rate,86,344,10320,Form-1A Environmental Clearance (Page 1-2)
-Low Usage Scenario,60,240,7200,Addendum Modelling Scenarios (Page 5)
-Moderate Usage Scenario,80,320,9600,Addendum Suggested Baseline (Page 5)
-High Usage Scenario,110,440,13200,Addendum Modelling Scenarios (Page 5)
-CPHEEO Urban Benchmark,135,540,16200,CPHEEO 2024 Manual (Page 3)
+Parameter / Scenario,Per Head / Day (LPCD),4-Member Family / Day (L),6-Member Joint Family / Day (L),Source
+Migsun Vilaasa Design Rate (Form-1A),86.0,344.0,516.0,Form-1A Environmental Clearance
+100-Resident Sample Calibration Average,86.0,346.3,513.7,20-Flat / 100-Resident Dataset
+Bathing Benchmark,32.0,128.0,192.0,Activity Split (37.2% share)
+Toilet Flushing Benchmark,19.0,76.0,114.0,Activity Split (22.1% share)
+Washing Clothes Benchmark,12.5,50.0,75.0,Activity Split (14.5% share)
+Washing Utensils Benchmark,9.5,38.0,57.0,Activity Split (11.0% share)
+House Cleaning Benchmark,6.5,26.0,39.0,Activity Split (7.6% share)
+Drinking Benchmark,3.2,13.0,19.2,Activity Split (3.7% share)
+Cooking Benchmark,3.2,13.0,19.2,Activity Split (3.7% share)

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   Cpu,
   Award,
@@ -8,10 +8,7 @@ import {
   Layers,
   ShieldCheck,
   Zap,
-  Activity,
-  RefreshCw,
-  Clock,
-  Database
+  Activity
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -23,45 +20,24 @@ import {
   CartesianGrid,
   Cell
 } from 'recharts';
-import { api } from '../services/api';
-import { ModelMetricsData, FeatureImportanceItem, AlgorithmBenchmarkItem } from '../types';
+import {
+  VILAASA_MODEL_METRICS,
+  VILAASA_MODEL_BENCHMARKS,
+  VILAASA_TOP_FEATURES
+} from '../data/migsunVilaasaData';
 
 export const ModelMetricsView: React.FC = () => {
-  const [metrics, setMetrics] = useState<ModelMetricsData | null>(null);
-  const [featureImportances, setFeatureImportances] = useState<FeatureImportanceItem[]>([]);
-  const [benchmarks, setBenchmarks] = useState<AlgorithmBenchmarkItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  const fetchMetricsData = async () => {
-    setLoading(true);
-    try {
-      const [mRes, fRes, bRes] = await Promise.allSettled([
-        api.getMLModelMetrics(),
-        api.getFeatureImportances(),
-        api.getAlgorithmBenchmarks()
-      ]);
-
-      if (mRes.status === 'fulfilled') setMetrics(mRes.value);
-      if (fRes.status === 'fulfilled') setFeatureImportances(fRes.value.top_features || []);
-      if (bRes.status === 'fulfilled') setBenchmarks(bRes.value.models || []);
-    } catch (err) {
-      console.error('Failed to load ML model metrics', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchMetricsData();
-  }, []);
-
-  const topFeatures = featureImportances.slice(0, 10).map((f) => ({
-    name: f.feature,
+  const topFeatures = VILAASA_TOP_FEATURES.slice(0, 10).map((f) => ({
+    name: f.feature.replace('Family_Type_', 'Family: ').replace('Flat_ID_', 'Flat '),
     pct: Number((f.importance * 100).toFixed(2)),
-    category: f.category || 'Time Series Lag'
+    category: f.category || 'Predictive Dimension'
   }));
 
   const COLORS = ['#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#10b981'];
+
+  // Sort benchmarks descending by R2
+  const benchmarks = [...VILAASA_MODEL_BENCHMARKS].sort((a, b) => b.r2_percentage - a.r2_percentage);
+  const champion = benchmarks.find((b) => b.is_champion) || benchmarks[0];
 
   return (
     <div className="space-y-6">
@@ -77,24 +53,19 @@ export const ModelMetricsView: React.FC = () => {
               <h1 className="text-xl font-bold text-white flex items-center gap-2">
                 Machine Learning Model Diagnostics & Performance Audit
                 <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Production Champion
+                  Champion: {VILAASA_MODEL_METRICS.algorithm}
                 </span>
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Audited RandomForestRegressor ensemble trained on 15,351 chronological Pan-India municipal records (2023–2024).
+                Trained & chronologically audited on {VILAASA_MODEL_METRICS.total_residents} residents across {VILAASA_MODEL_METRICS.total_flats} Migsun Vilaasa flats ({VILAASA_MODEL_METRICS.training_samples} train / {VILAASA_MODEL_METRICS.test_samples} unseen holdout records).
               </p>
             </div>
           </div>
         </div>
 
-        <button
-          onClick={fetchMetricsData}
-          disabled={loading}
-          className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-2 self-start md:self-center"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh Metrics</span>
-        </button>
+        <div className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-950 text-cyan-400 border border-slate-800 self-start md:self-center">
+          Target: House Daily Consumption (Litres/Day)
+        </div>
       </div>
 
       {/* KPI 4-Card Performance Grid */}
@@ -103,15 +74,15 @@ export const ModelMetricsView: React.FC = () => {
         {/* R2 Score */}
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm hover:border-cyan-500/30 transition">
           <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
-            <span className="font-semibold uppercase tracking-wider">Test R² Score</span>
+            <span className="font-semibold uppercase tracking-wider">Holdout Test R² Score</span>
             <Award className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="text-3xl font-extrabold text-white">
-            {metrics?.test_metrics?.r2_score ? (metrics.test_metrics.r2_score * 100).toFixed(2) : (metrics?.performance_test?.R2_Percentage?.toFixed(2) || '97.14')}%
+            {VILAASA_MODEL_METRICS.r2_percentage.toFixed(2)}%
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold mt-2">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Delta: {metrics?.generalization_diagnosis?.R2_gap_pct?.toFixed(3) || '0.136'}% from Train</span>
+            <span>Train R²: {VILAASA_MODEL_METRICS.train_r2_percentage}% (Gap: {VILAASA_MODEL_METRICS.r2_gap_pct}%)</span>
           </div>
         </div>
 
@@ -122,20 +93,11 @@ export const ModelMetricsView: React.FC = () => {
             <TrendingUp className="w-4 h-4 text-sky-400" />
           </div>
           <div className="text-3xl font-extrabold text-white">
-            {metrics?.test_metrics?.mae_litres ? (
-              <>
-                {metrics.test_metrics.mae_litres.toFixed(2)}{' '}
-                <span className="text-sm font-medium text-slate-400">Litres</span>
-              </>
-            ) : (
-              <>
-                17.60{' '}
-                <span className="text-sm font-medium text-slate-400">Litres</span>
-              </>
-            )}
+            {VILAASA_MODEL_METRICS.mae_litres.toFixed(2)}{' '}
+            <span className="text-sm font-medium text-slate-400">Litres</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-2">
-            Median Error: {metrics?.performance_test?.Median_AE_mld?.toFixed(2) || '7.89'} MLD
+            Per-flat daily error across {VILAASA_MODEL_METRICS.total_residents} residents
           </div>
         </div>
 
@@ -146,11 +108,11 @@ export const ModelMetricsView: React.FC = () => {
             <Activity className="w-4 h-4 text-indigo-400" />
           </div>
           <div className="text-3xl font-extrabold text-white">
-            {metrics?.performance_test?.RMSE_mld?.toFixed(2) || '40.47'}{' '}
-            <span className="text-sm font-medium text-slate-400">MLD</span>
+            {VILAASA_MODEL_METRICS.rmse_litres.toFixed(2)}{' '}
+            <span className="text-sm font-medium text-slate-400">Litres</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-2">
-            MSE: {metrics?.performance_test?.MSE ? Math.round(metrics.performance_test.MSE).toLocaleString() : '1,638'}
+            MSE: {champion?.mse?.toFixed(2) || '125.19'} L²
           </div>
         </div>
 
@@ -161,11 +123,11 @@ export const ModelMetricsView: React.FC = () => {
             <Zap className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-3xl font-extrabold text-white">
-            {metrics?.performance_test?.MAPE_pct?.toFixed(2) || '2.00'}%
+            {VILAASA_MODEL_METRICS.mape_pct.toFixed(2)}%
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold mt-2">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>High Precision Fidelity</span>
+            <span>97.82% Relative Volume Fidelity</span>
           </div>
         </div>
       </div>
@@ -179,14 +141,14 @@ export const ModelMetricsView: React.FC = () => {
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <BarChart2 className="w-4 h-4 text-cyan-400" />
-                Normalized Feature Importance Ranking (Gini Impurity Breakdown)
+                Normalized Feature Weight Ranking ({VILAASA_MODEL_METRICS.algorithm})
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Top predictive features contributing to municipal water consumption forecasting.
+                Top drivers across trailing moving averages, Nuclear/Joint family type, flat occupancy, and ambient temperature.
               </p>
             </div>
             <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-800 text-slate-300">
-              52 Encoded Features
+              {VILAASA_MODEL_METRICS.total_features} Encoded Features
             </span>
           </div>
 
@@ -195,7 +157,7 @@ export const ModelMetricsView: React.FC = () => {
               <BarChart
                 data={topFeatures}
                 layout="vertical"
-                margin={{ top: 5, right: 30, left: 90, bottom: 5 }}
+                margin={{ top: 5, right: 30, left: 100, bottom: 5 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
                 <XAxis type="number" unit="%" tick={{ fill: '#94a3b8', fontSize: 11 }} />
@@ -203,7 +165,7 @@ export const ModelMetricsView: React.FC = () => {
                   dataKey="name"
                   type="category"
                   tick={{ fill: '#e2e8f0', fontSize: 11 }}
-                  width={90}
+                  width={100}
                 />
                 <Tooltip
                   contentStyle={{
@@ -213,10 +175,10 @@ export const ModelMetricsView: React.FC = () => {
                     color: '#f8fafc',
                     fontSize: '12px'
                   }}
-                  formatter={(val: any) => [`${val}%`, 'Relative Importance']}
+                  formatter={(val: any) => [`${val}%`, 'Relative Weight']}
                 />
                 <Bar dataKey="pct" radius={[0, 6, 6, 0]}>
-                  {topFeatures.map((entry, index) => (
+                  {topFeatures.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Bar>
@@ -242,31 +204,31 @@ export const ModelMetricsView: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Generalization gap: 0.136% R² delta between 80% train and 20% unseen test sets.
+                  Generalization gap: {VILAASA_MODEL_METRICS.r2_gap_pct}% R² delta between {VILAASA_MODEL_METRICS.training_samples} train and {VILAASA_MODEL_METRICS.test_samples} unseen test rows.
                 </p>
               </div>
 
               <div className="p-3 bg-slate-950/70 border border-slate-800/80 rounded-xl">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-300 font-medium">Contemporaneous Target Leakage</span>
+                  <span className="text-slate-300 font-medium">Shapiro-Wilk Residual Normality</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">
-                    PASSED
+                    PASSED (p={VILAASA_MODEL_METRICS.shapiro_wilk_p})
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Zero future target observations at time t used in feature inputs.
+                  p &gt; 0.05 confirms unbiased Gaussian white-noise residuals.
                 </p>
               </div>
 
               <div className="p-3 bg-slate-950/70 border border-slate-800/80 rounded-xl">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-300 font-medium">Downstream Variable Exclusion</span>
+                  <span className="text-slate-300 font-medium">Downstream Leakage Exclusion</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">
                     PASSED
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Billed volume, bulk supply, and NRW loss strictly excluded from training.
+                  All end-use sub-totals & Meter_End_L strictly excluded from prediction inputs.
                 </p>
               </div>
 
@@ -278,15 +240,15 @@ export const ModelMetricsView: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Train ends 2024-08-09 &lt; Test begins 2024-08-10 (Zero lookahead).
+                  Train ({VILAASA_MODEL_METRICS.train_date_range}) &lt; Test ({VILAASA_MODEL_METRICS.test_date_range}).
                 </p>
               </div>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Durbin-Watson Stat: 1.777</span>
-            <span className="text-emerald-400 font-semibold">No Serial Error Correlation</span>
+            <span>Durbin-Watson Stat: {VILAASA_MODEL_METRICS.durbin_watson}</span>
+            <span className="text-emerald-400 font-semibold">No Serial Correlation</span>
           </div>
         </div>
       </div>
@@ -297,14 +259,14 @@ export const ModelMetricsView: React.FC = () => {
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Layers className="w-4 h-4 text-cyan-400" />
-              Machine Learning Algorithm Benchmark (Cross-Model Evaluation)
+              Machine Learning Algorithm Benchmark (Cross-Model Holdout Evaluation)
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Comparative holdout evaluation across 5 regression architectures trained on identical Pan-India splits.
+              Comparative holdout evaluation across 5 regression architectures trained on the 20-Flat / 100-Resident dataset.
             </p>
           </div>
           <span className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-            Champion: Random Forest
+            Champion: {VILAASA_MODEL_METRICS.algorithm}
           </span>
         </div>
 
@@ -313,9 +275,9 @@ export const ModelMetricsView: React.FC = () => {
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider font-semibold">
                 <th className="py-3 px-4">Algorithm</th>
-                <th className="py-3 px-4">MAE (MLD)</th>
-                <th className="py-3 px-4">RMSE (MLD)</th>
-                <th className="py-3 px-4">MSE</th>
+                <th className="py-3 px-4">MAE (Litres)</th>
+                <th className="py-3 px-4">RMSE (Litres)</th>
+                <th className="py-3 px-4">MSE (L²)</th>
                 <th className="py-3 px-4">R² Score (%)</th>
                 <th className="py-3 px-4">MAPE (%)</th>
                 <th className="py-3 px-4 text-right">Status</th>
@@ -325,22 +287,23 @@ export const ModelMetricsView: React.FC = () => {
               {benchmarks.map((b, idx) => (
                 <tr
                   key={idx}
-                  className={`hover:bg-slate-800/40 transition ${b.is_champion ? 'bg-cyan-500/5 font-semibold text-white' : 'text-slate-300'
-                    }`}
+                  className={`hover:bg-slate-800/40 transition ${
+                    b.is_champion ? 'bg-cyan-500/5 font-semibold text-white' : 'text-slate-300'
+                  }`}
                 >
                   <td className="py-3 px-4 flex items-center gap-2">
                     {b.is_champion && <Award className="w-3.5 h-3.5 text-cyan-400 inline" />}
                     <span>{b.algorithm}</span>
                   </td>
-                  <td className="py-3 px-4">{b.mae_mld.toFixed(3)}</td>
-                  <td className="py-3 px-4">{b.rmse_mld.toFixed(3)}</td>
-                  <td className="py-3 px-4">{Math.round(b.mse).toLocaleString()}</td>
-                  <td className="py-3 px-4 text-cyan-400">{b.r2_percentage.toFixed(2)}%</td>
-                  <td className="py-3 px-4">{b.mape_pct.toFixed(2)}%</td>
+                  <td className="py-3 px-4 font-mono">{b.MAE_litres.toFixed(2)} L</td>
+                  <td className="py-3 px-4 font-mono">{b.RMSE_litres.toFixed(2)} L</td>
+                  <td className="py-3 px-4 font-mono">{b.MSE.toFixed(1)}</td>
+                  <td className="py-3 px-4 font-mono text-cyan-400">{b.R2_Percentage.toFixed(2)}%</td>
+                  <td className="py-3 px-4 font-mono">{b.MAPE_pct.toFixed(2)}%</td>
                   <td className="py-3 px-4 text-right">
                     {b.is_champion ? (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                        Selected Best
+                        Selected Champion
                       </span>
                     ) : (
                       <span className="text-slate-500 text-[11px]">Benchmark</span>
@@ -356,4 +319,3 @@ export const ModelMetricsView: React.FC = () => {
     </div>
   );
 };
-

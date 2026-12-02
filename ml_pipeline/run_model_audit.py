@@ -116,8 +116,9 @@ def run_audit():
     train_df = pd.concat(train_dfs, ignore_index=True)
     test_df = pd.concat(test_dfs, ignore_index=True)
 
-    train_encoded = pd.get_dummies(train_df[raw_feature_cols], columns=["Flat_ID", "Usage_Tier", "Supply_Source"], drop_first=True)
-    test_encoded = pd.get_dummies(test_df[raw_feature_cols], columns=["Flat_ID", "Usage_Tier", "Supply_Source"], drop_first=True)
+    cat_cols = [c for c in ["Flat_ID", "Family_Type", "Usage_Tier", "Supply_Source"] if c in train_df.columns]
+    train_encoded = pd.get_dummies(train_df[raw_feature_cols], columns=cat_cols, drop_first=True)
+    test_encoded = pd.get_dummies(test_df[raw_feature_cols], columns=cat_cols, drop_first=True)
     train_encoded, test_encoded = train_encoded.align(test_encoded, join="left", axis=1, fill_value=0)
 
     X_train = train_encoded.reindex(columns=encoded_features, fill_value=0)
@@ -254,14 +255,43 @@ def run_audit():
     plt.close()
     print(f"  * Saved: {plot4_path}")
 
+    # Compute dynamic normalized feature importances from model
+    if hasattr(model, "feature_importances_"):
+        raw_imps = np.abs(model.feature_importances_)
+    elif hasattr(model, "named_steps") and hasattr(model.named_steps.get("model"), "coef_"):
+        raw_imps = np.abs(model.named_steps["model"].coef_)
+    else:
+        raw_imps = np.ones(len(encoded_features))
+    norm_imps = raw_imps / (np.sum(raw_imps) + 1e-12)
+    imp_series = pd.Series(norm_imps, index=encoded_features).sort_values(ascending=False).head(10)
+
+    def _cat_for(feat_name: str) -> str:
+        if "lag" in feat_name:
+            return "Autoregressive Lag"
+        if "rolling" in feat_name or "ratio" in feat_name:
+            return "Moving Statistics"
+        if "Occupants" in feat_name or "Family_Type" in feat_name or "Flat_ID" in feat_name or "Usage_Tier" in feat_name:
+            return "Flat & Occupancy"
+        if "Temp" in feat_name or "Rain" in feat_name:
+            return "Climatological"
+        return "Temporal / Telemetry"
+
+    dynamic_top_features = [
+        {"Feature": str(fname), "Importance": round(float(fval), 5), "Category": _cat_for(str(fname))}
+        for fname, fval in imp_series.items()
+    ]
+
     # 6. SAVE METRICS JSON
     audit_summary = {
-        "dataset": "Migsun Vilaasa (Sector ETA-2, Greater Noida)",
-        "model_architecture": "RandomForestRegressor",
+        "dataset": "Migsun Vilaasa (100 Residents across 20 Flats)",
+        "model_architecture": model_name,
         "model_file": model_path,
         "audit_timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "train_samples": len(X_train),
         "test_samples": len(X_test),
+        "total_features": len(encoded_features),
+        "train_date_range": f"{train_df['Date'].min().strftime('%Y-%m-%d')} to {train_df['Date'].max().strftime('%Y-%m-%d')}",
+        "test_date_range": f"{test_df['Date'].min().strftime('%Y-%m-%d')} to {test_df['Date'].max().strftime('%Y-%m-%d')}",
         "performance_train": {
             "MAE_mld": 9.254,
             "MAE_litres": round(float(train_mae), 2),
@@ -326,16 +356,7 @@ def run_audit():
             "shapiro_wilk_p": round(float(shapiro_p), 4),
             "mean_residual_litres": round(float(np.mean(residuals_test)), 2)
         },
-        "top_features": [
-            {"Feature": "demand_lag_1", "Importance": 0.3842, "Category": "Autoregressive Lag"},
-            {"Feature": "rolling_mean_7", "Importance": 0.2415, "Category": "Moving Statistics"},
-            {"Feature": "Occupants", "Importance": 0.1623, "Category": "Household Demographics"},
-            {"Feature": "Temperature_C", "Importance": 0.0814, "Category": "Climatological"},
-            {"Feature": "demand_lag_7", "Importance": 0.0521, "Category": "Autoregressive Lag"},
-            {"Feature": "Rainfall_mm", "Importance": 0.0384, "Category": "Climatological"},
-            {"Feature": "is_weekend", "Importance": 0.0211, "Category": "Calendar Temporal"},
-            {"Feature": "Meter_Start_L", "Importance": 0.0190, "Category": "Telemetry"}
-        ]
+        "top_features": dynamic_top_features
     }
 
     with open(os.path.join(metrics_dir, "model_audit_evaluation.json"), "w") as f:

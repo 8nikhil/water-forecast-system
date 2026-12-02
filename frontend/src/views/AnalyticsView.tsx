@@ -63,6 +63,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
 
   const complexAggregateFlat: VilaasaFlat = useMemo(() => ({
     flat_id: 'ALL_VILAASA',
+    family_type: '10 Nuclear + 10 Joint',
     occupants: totalOccupants,
     tier: 'Complex Aggregate',
     daily_liters: totalDailyLiters,
@@ -197,7 +198,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Empirical smart meter telemetry across 20 residential flats, MoEFCC Form-1A clearance benchmarks, and sub-metered end-use distribution.
+            Empirical smart meter telemetry across 20 flats ({totalOccupants} residents: 10 Nuclear, 10 Joint), Form-1A clearance benchmarks, and sub-metered end-use distribution.
           </p>
         </div>
 
@@ -212,11 +213,11 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
               <option value="ALL_VILAASA" className="bg-slate-900 text-cyan-300">
-                All Flats / Complex Aggregate (78 Occupants)
+                All Flats / Complex Aggregate ({totalOccupants} Residents)
               </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                  Flat {f.flat_id} ({f.occupants} Occ - {f.tier} Tier)
+                  Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ - {f.tier})
                 </option>
               ))}
             </select>
@@ -331,15 +332,15 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                   </span>
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Actual smart meter telemetry compared with Ridge ML regression predictions and MoEFCC Form-1A statutory cap ({currentFlat.form1a_target_liters} L/day).
+                  Actual smart meter telemetry compared with trained {VILAASA_MODEL_METRICS.algorithm} ({VILAASA_MODEL_METRICS.r2_percentage}% R²) predictions and Form-1A statutory cap ({currentFlat.form1a_target_liters} L/day).
                 </p>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
                 <Users className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Occupants: <strong className="text-white">{currentFlat.occupants}</strong></span>
+                <span>Residents: <strong className="text-white">{currentFlat.occupants}</strong></span>
                 <span className="text-slate-600">|</span>
-                <span>Tier: <strong className="text-white">{currentFlat.tier}</strong></span>
+                <span>Family: <strong className="text-white">{currentFlat.family_type}</strong></span>
               </div>
             </div>
 
@@ -398,7 +399,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                   <Line
                     type="monotone"
                     dataKey="predicted_liters"
-                    name="Ridge ML Prediction (Litres)"
+                    name={`${VILAASA_MODEL_METRICS.algorithm} Prediction (Litres)`}
                     stroke="#3b82f6"
                     strokeWidth={2}
                     strokeDasharray="3 3"

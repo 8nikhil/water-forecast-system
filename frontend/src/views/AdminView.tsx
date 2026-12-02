@@ -34,6 +34,7 @@ import {
   DatasetUploadResult
 } from '../types';
 import { api } from '../services/api';
+import { VILAASA_FLATS_LIST } from '../data/migsunVilaasaData';
 
 export const AdminView: React.FC = () => {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
@@ -211,7 +212,7 @@ export const AdminView: React.FC = () => {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            {overview?.utility_name || 'Municipal Water Works'} • {overview?.district || 'Green Valley District'}
+            Migsun Vilaasa Smart Society • Sector ETA-2, Greater Noida (20 Flats · 100 Residents)
           </p>
         </div>
 
@@ -642,39 +643,41 @@ export const AdminView: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 4: ENROLLED HOUSEHOLDS */}
+        {/* TAB 4: ENROLLED MIGSUN VILAASA FLATS (20 Units / 100 Residents) */}
         {activeTab === 'households' && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] font-sans font-semibold">
-                  <th className="py-2.5 px-3">Household Name</th>
-                  <th className="py-2.5 px-3">Address & District</th>
-                  <th className="py-2.5 px-3">Occupants</th>
-                  <th className="py-2.5 px-3">Property Type</th>
-                  <th className="py-2.5 px-3">Daily Budget</th>
-                  <th className="py-2.5 px-3">Active Leaks</th>
+                  <th className="py-2.5 px-3">Flat Number</th>
+                  <th className="py-2.5 px-3">Location</th>
+                  <th className="py-2.5 px-3">Residents</th>
+                  <th className="py-2.5 px-3">Family Type</th>
+                  <th className="py-2.5 px-3">Daily Average</th>
+                  <th className="py-2.5 px-3">30-Day Budget</th>
+                  <th className="py-2.5 px-3">Form-1A Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
-                {households.map((h) => (
-                  <tr key={h.id} className="hover:bg-slate-800/30 transition">
-                    <td className="py-3 px-3 font-bold text-white">{h.name}</td>
+                {VILAASA_FLATS_LIST.map((f) => (
+                  <tr key={f.flat_id} className="hover:bg-slate-800/30 transition">
+                    <td className="py-3 px-3 font-bold text-white">Flat {f.flat_id}</td>
                     <td className="py-3 px-3 text-slate-300">
-                      <div>{h.address}</div>
-                      <div className="text-[10px] text-slate-500">{h.district}</div>
+                      <div>Migsun Vilaasa</div>
+                      <div className="text-[10px] text-slate-500">Sector ETA-2, Greater Noida</div>
                     </td>
-                    <td className="py-3 px-3 font-mono text-cyan-400">{h.occupants}</td>
-                    <td className="py-3 px-3 text-slate-400">{h.property_type}</td>
-                    <td className="py-3 px-3 font-mono text-white">{h.daily_budget_liters} L/day</td>
+                    <td className="py-3 px-3 font-mono text-cyan-400">{f.occupants} Residents</td>
+                    <td className="py-3 px-3 text-slate-400">{f.family_type}</td>
+                    <td className="py-3 px-3 font-mono text-white">{f.daily_liters} L/day</td>
+                    <td className="py-3 px-3 font-mono text-slate-300">{f.monthly_liters.toLocaleString()} L</td>
                     <td className="py-3 px-3">
-                      {h.active_leaks_count > 0 ? (
-                        <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30">
-                          {h.active_leaks_count} Leak Active
+                      {f.lpcd > 86.0 ? (
+                        <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                          {f.lpcd} LPCD (&gt;86 Target)
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                          Normal
+                          {f.lpcd} LPCD (Compliant)
                         </span>
                       )}
                     </td>

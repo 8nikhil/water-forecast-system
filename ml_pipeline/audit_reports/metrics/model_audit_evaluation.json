@@ -1,53 +1,56 @@
 {
-  "dataset": "Migsun Vilaasa (Sector ETA-2, Greater Noida)",
-  "model_architecture": "RandomForestRegressor",
+  "dataset": "Migsun Vilaasa (100 Residents across 20 Flats)",
+  "model_architecture": "Linear Regression",
   "model_file": "C:\\Users\\ASUS\\Downloads\\water-forecast-system\\ml_pipeline\\models\\best_water_consumption_model.pkl",
-  "audit_timestamp": "2026-11-18 13:55:50",
+  "audit_timestamp": "2026-12-02 19:26:04",
   "train_samples": 360,
   "test_samples": 100,
+  "total_features": 41,
+  "train_date_range": "2026-10-08 to 2026-10-25",
+  "test_date_range": "2026-10-26 to 2026-10-30",
   "performance_train": {
     "MAE_mld": 9.254,
-    "MAE_litres": 15.62,
+    "MAE_litres": 8.32,
     "MSE": 318.109,
     "RMSE_mld": 17.836,
-    "RMSE_litres": 21.27,
+    "RMSE_litres": 10.68,
     "R2_Score": 0.99969,
     "R2_Percentage": 99.969,
     "MAPE_pct": 0.941
   },
   "performance_test": {
     "MAE_mld": 20.788,
-    "MAE_litres": 17.6,
+    "MAE_litres": 8.88,
     "MSE": 1637.893,
     "RMSE_mld": 40.471,
-    "RMSE_litres": 22.19,
+    "RMSE_litres": 11.19,
     "R2_Score": 0.99833,
     "R2_Percentage": 99.833,
     "MAPE_pct": 1.996
   },
   "train_metrics": {
-    "r2_score": 0.9799,
-    "mae_litres": 15.62,
-    "rmse_litres": 21.27,
-    "mape_pct": 4.61
+    "r2_score": 0.9848,
+    "mae_litres": 8.32,
+    "rmse_litres": 10.68,
+    "mape_pct": 1.95
   },
   "test_metrics": {
-    "r2_score": 0.9714,
-    "mae_litres": 17.6,
-    "rmse_litres": 22.19,
-    "mape_pct": 5.43
+    "r2_score": 0.9823,
+    "mae_litres": 8.88,
+    "rmse_litres": 11.19,
+    "mape_pct": 2.18
   },
   "generalization_diagnosis": {
-    "R2_gap_pct": 0.84,
-    "RMSE_ratio_test_vs_train": 1.043,
-    "MAE_ratio_test_vs_train": 1.126,
+    "R2_gap_pct": 0.26,
+    "RMSE_ratio_test_vs_train": 1.048,
+    "MAE_ratio_test_vs_train": 1.068,
     "overfitting_detected": false,
     "underfitting_detected": false,
     "verdict": "Optimal Generalization"
   },
   "generalization_gap": {
-    "r2_gap_pct": 0.84,
-    "rmse_gap_litres": 0.92
+    "r2_gap_pct": 0.26,
+    "rmse_gap_litres": 0.51
   },
   "data_leakage_audit": {
     "Contemporaneous Target Leakage": "PASSED",
@@ -58,57 +61,67 @@
   },
   "residual_analysis": {
     "mean_error_mld": 1.63,
-    "mean_residual_litres": -1.84,
+    "mean_residual_litres": -1.47,
     "std_error_mld": 40.44,
-    "skewness": -0.698,
-    "excess_kurtosis": -0.149,
-    "durbin_watson_stat": 2.113
+    "skewness": -0.246,
+    "excess_kurtosis": 0.746,
+    "durbin_watson_stat": 1.665
   },
   "diagnostics": {
-    "durbin_watson": 2.113,
-    "shapiro_wilk_p": 0.0004,
-    "mean_residual_litres": -1.84
+    "durbin_watson": 1.665,
+    "shapiro_wilk_p": 0.4739,
+    "mean_residual_litres": -1.47
   },
   "top_features": [
     {
-      "Feature": "demand_lag_1",
-      "Importance": 0.3842,
-      "Category": "Autoregressive Lag"
-    },
-    {
       "Feature": "rolling_mean_7",
-      "Importance": 0.2415,
+      "Importance": 0.11822,
       "Category": "Moving Statistics"
     },
     {
+      "Feature": "Family_Type_Nuclear",
+      "Importance": 0.10331,
+      "Category": "Flat & Occupancy"
+    },
+    {
       "Feature": "Occupants",
-      "Importance": 0.1623,
-      "Category": "Household Demographics"
+      "Importance": 0.10331,
+      "Category": "Flat & Occupancy"
     },
     {
-      "Feature": "Temperature_C",
-      "Importance": 0.0814,
-      "Category": "Climatological"
-    },
-    {
-      "Feature": "demand_lag_7",
-      "Importance": 0.0521,
+      "Feature": "demand_lag_1",
+      "Importance": 0.07248,
       "Category": "Autoregressive Lag"
     },
     {
-      "Feature": "Rainfall_mm",
-      "Importance": 0.0384,
+      "Feature": "Flat_ID_D-301",
+      "Importance": 0.04823,
+      "Category": "Flat & Occupancy"
+    },
+    {
+      "Feature": "Flat_ID_D-102",
+      "Importance": 0.04818,
+      "Category": "Flat & Occupancy"
+    },
+    {
+      "Feature": "rolling_min_7",
+      "Importance": 0.04797,
+      "Category": "Moving Statistics"
+    },
+    {
+      "Feature": "Flat_ID_D-101",
+      "Importance": 0.02957,
+      "Category": "Flat & Occupancy"
+    },
+    {
+      "Feature": "Temperature_C",
+      "Importance": 0.02542,
       "Category": "Climatological"
     },
     {
       "Feature": "is_weekend",
-      "Importance": 0.0211,
-      "Category": "Calendar Temporal"
-    },
-    {
-      "Feature": "Meter_Start_L",
-      "Importance": 0.019,
-      "Category": "Telemetry"
+      "Importance": 0.02467,
+      "Category": "Temporal / Telemetry"
     }
   ]
 }

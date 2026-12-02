@@ -109,7 +109,7 @@ export const Navbar: React.FC<Props> = ({
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-white text-lg tracking-tight">AquaPulse</span>
                 <span className="px-1.5 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-                  Municipal Grid
+                  Migsun Vilaasa
                 </span>
               </div>
               <p className="text-[10px] text-slate-400 hidden sm:block truncate max-w-[280px]">

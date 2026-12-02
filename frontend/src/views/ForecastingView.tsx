@@ -64,6 +64,7 @@ export const ForecastingView: React.FC<Props> = () => {
 
   const complexAggregateFlat: VilaasaFlat = useMemo(() => ({
     flat_id: 'ALL_VILAASA',
+    family_type: '10 Nuclear + 10 Joint',
     occupants: totalOccupants,
     tier: 'Complex Aggregate',
     daily_liters: totalDailyLiters,
@@ -269,11 +270,11 @@ export const ForecastingView: React.FC<Props> = () => {
               <h1 className="text-xl font-bold text-white flex items-center gap-2">
                 Water Demand Forecasting Engine
                 <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                  ML-Powered (97.14% R²)
+                  ML-Powered ({VILAASA_MODEL_METRICS.r2_percentage}% R²)
                 </span>
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Generates high-precision point predictions, multi-day horizons, and monthly water budgets across 20 Migsun Vilaasa flats & residential units.
+                Generates high-precision point predictions, multi-day horizons, and monthly water budgets across 20 Migsun Vilaasa flats ({totalOccupants} residents).
               </p>
             </div>
           </div>
@@ -289,11 +290,11 @@ export const ForecastingView: React.FC<Props> = () => {
             className="bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-500 cursor-pointer"
           >
             <option value="ALL_VILAASA" className="bg-slate-900 text-cyan-300">
-              All Flats / Complex Aggregate (78 Occupants)
+              All Flats / Complex Aggregate ({totalOccupants} Residents)
             </option>
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                Flat {f.flat_id} ({f.occupants} Occ - {f.tier} Tier)
+                Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ - {f.tier})
               </option>
             ))}
           </select>
@@ -470,14 +471,16 @@ export const ForecastingView: React.FC<Props> = () => {
                   </div>
                   <h3 className="text-lg font-extrabold text-white mt-1">
                     {selectedFlatId === 'ALL_VILAASA'
-                      ? 'Migsun Vilaasa Complex Aggregate (78 Occupants)'
-                      : `Flat ${selectedFlatId} (${currentFlat.occupants} Occupants) — ${currentFlat.tier} Tier`}
+                      ? `Migsun Vilaasa Complex Aggregate (${totalOccupants} Residents)`
+                      : `Flat ${selectedFlatId} (${currentFlat.family_type} · ${currentFlat.occupants} Occupants)`}
                   </h3>
                 </div>
 
                 <div className="text-right">
                   <span className="text-xs text-slate-400 block">Expected Model MAE</span>
-                  <span className="text-xs font-bold text-slate-300">±{dailyForecastResult.rmse_error_l} Litres</span>
+                  <span className="text-xs font-bold text-slate-300">
+                    ±{(VILAASA_MODEL_METRICS.mae_litres * (selectedFlatId === 'ALL_VILAASA' ? Math.sqrt(20) : 1)).toFixed(2)} Litres
+                  </span>
                 </div>
               </div>
 

@@ -118,12 +118,13 @@ def run_pipeline():
         "is_weekend", "sin_dow", "cos_dow",
         "demand_lag_1", "demand_lag_2", "demand_lag_3", "demand_lag_7",
         "rolling_mean_7", "rolling_std_7", "rolling_min_7", "rolling_max_7", "ratio_to_7d_mean",
-        "Flat_ID", "Usage_Tier", "Supply_Source"
+        "Flat_ID", "Family_Type", "Usage_Tier", "Supply_Source"
     ]
     target_col = "House_Daily_Consumption_L"
 
-    train_encoded = pd.get_dummies(train_df[feature_cols], columns=["Flat_ID", "Usage_Tier", "Supply_Source"], drop_first=True)
-    test_encoded = pd.get_dummies(test_df[feature_cols], columns=["Flat_ID", "Usage_Tier", "Supply_Source"], drop_first=True)
+    cat_cols = [c for c in ["Flat_ID", "Family_Type", "Usage_Tier", "Supply_Source"] if c in train_df.columns]
+    train_encoded = pd.get_dummies(train_df[feature_cols], columns=cat_cols, drop_first=True)
+    test_encoded = pd.get_dummies(test_df[feature_cols], columns=cat_cols, drop_first=True)
     train_encoded, test_encoded = train_encoded.align(test_encoded, join="left", axis=1, fill_value=0)
 
     encoded_features = train_encoded.columns.tolist()
