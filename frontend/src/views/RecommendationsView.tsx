@@ -168,7 +168,7 @@ export const RecommendationsView: React.FC<Props> = () => {
       </div>
 
       {/* Cumulative Potential Savings Summary */}
-      <div className="p-6 bg-gradient-to-r from-emerald-950/40 via-slate-900 to-cyan-950/40 border border-emerald-500/30 rounded-2xl shadow-lg">
+      <div className="p-6 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
           <div>
             <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider block mb-1">

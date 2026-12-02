@@ -413,13 +413,23 @@ body.dark,
   color: #be123c !important;
 }
 
-/* Gradients with deep dark 950 stops -> clean pastel gradients */
+/* Gradients with deep dark 950/900 stops -> clean soft neutral gradients */
 .theme-light [class*="from-cyan-950"],
-.theme-light [class*="from-blue-950"] {
-  background-image: linear-gradient(to right, #f0fdf4, #e0f2fe, #f8fafc) !important;
+.theme-light [class*="from-blue-950"],
+.theme-light [class*="from-emerald-950"],
+.theme-light [class*="from-teal-950"] {
+  background-image: linear-gradient(to right, #f3f7f5, #fcfcfd, #f3f6f9) !important;
 }
 .theme-light [class*="from-rose-950"] {
-  background-image: linear-gradient(to right, #fff1f2, #ffffff, #fff1f2) !important;
+  background-image: linear-gradient(to right, #fdf4f5, #fcfcfd, #fdf4f5) !important;
+}
+.theme-light [class*="via-slate-900"],
+.theme-light [class*="from-slate-900"],
+.theme-light [class*="from-slate-950"],
+.theme-light [class*="from-indigo-950"],
+.theme-light [class*="from-purple-950"],
+.theme-light [class*="from-amber-950"] {
+  background-image: linear-gradient(to right, #f7f8fa, #fcfcfd, #f4f5f7) !important;
 }
 
 /* Form Controls, Inputs & Sliders */
