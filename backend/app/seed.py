@@ -256,7 +256,7 @@ def seed_database():
             db.bulk_save_objects(readings_batch)
             db.commit()
 
-        print(f"[Seed] Successfully logged {hour_counter} hourly readings for Elena's residence.")
+        print(f"[Seed] Successfully logged {hour_counter} hourly readings for Tower A 101.")
 
         print("[Seed] Populating Anomaly Events...")
         # Active continuous leak anomaly
@@ -370,7 +370,7 @@ def seed_database():
         db.add_all(recs)
         db.commit()
 
-        print("[Seed] Training initial Scikit-Learn Gradient Boosting model for Elena's household...")
+        print("[Seed] Training initial Scikit-Learn Gradient Boosting model for Tower A 101...")
         os.makedirs(settings.MODEL_DIR, exist_ok=True)
         
         # Build daily dataframe from the readings just seeded

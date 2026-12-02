@@ -311,21 +311,31 @@ export const Navbar: React.FC<Props> = ({
 
         {/* Sliding Drawer Panel */}
         <aside
-          className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-slate-900 border-r border-slate-800 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+          className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] border-r shadow-2xl flex flex-col transform transition-transform duration-300 ease-out backdrop-blur-xl ${
             drawerOpen ? 'translate-x-0' : '-translate-x-full'
+          } ${
+            theme === 'light'
+              ? 'bg-white/95 border-slate-200/90 text-slate-900'
+              : 'bg-slate-900/95 border-slate-800 text-slate-100'
           }`}
         >
           {/* Drawer Header */}
-          <div className="flex items-center justify-between px-4 h-14 border-b border-slate-800 shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-600 via-sky-500 to-blue-400 p-0.5 flex items-center justify-center">
-                <div className="w-full h-full bg-slate-950 rounded-[6px] flex items-center justify-center">
-                  <Droplets className="w-4 h-4 text-cyan-400" />
+          <div className={`flex items-center justify-between px-5 h-16 border-b shrink-0 ${
+            theme === 'light' ? 'border-slate-200/80' : 'border-slate-800'
+          }`}>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-600 via-sky-500 to-blue-400 p-0.5 flex items-center justify-center shadow-sm">
+                <div className={`w-full h-full rounded-[9px] flex items-center justify-center ${
+                  theme === 'light' ? 'bg-white' : 'bg-slate-950'
+                }`}>
+                  <Droplets className="w-4 h-4 text-cyan-500" />
                 </div>
               </div>
               <div>
-                <span className="font-extrabold text-white text-sm tracking-tight block">AquaPulse</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 block">
+                <span className={`font-extrabold text-sm tracking-tight block ${
+                  theme === 'light' ? 'text-slate-900' : 'text-white'
+                }`}>AquaPulse</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block">
                   Migsun Vilaasa · 120 Units
                 </span>
               </div>
@@ -333,16 +343,20 @@ export const Navbar: React.FC<Props> = ({
             <button
               onClick={() => setDrawerOpen(false)}
               aria-label="Close navigation menu"
-              className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              className={`p-1.5 rounded-lg transition ${
+                theme === 'light'
+                  ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Section List */}
-          <div className="flex-1 overflow-y-auto px-3 py-2.5 space-y-0.5">
-            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Platform Sections
+          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
+            <p className="px-3 pb-1.5 pt-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              Platform Navigation
             </p>
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -351,18 +365,27 @@ export const Navbar: React.FC<Props> = ({
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
-                  className={`w-full px-3 py-2 rounded-xl text-[13px] font-medium flex items-center justify-between transition ${
+                  style={{ borderColor: 'transparent', borderWidth: 0 }}
+                  className={`w-full px-3 py-2 rounded-xl text-[13px] flex items-center justify-between transition-all ${
                     isActive
-                      ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/80 border border-transparent'
+                      ? theme === 'light'
+                        ? 'bg-sky-50 text-sky-700 font-semibold shadow-[inset_3px_0_0_#0284c7]'
+                        : 'bg-cyan-500/15 text-cyan-300 font-semibold shadow-[inset_3px_0_0_#06b6d4]'
+                      : theme === 'light'
+                        ? 'bg-transparent text-slate-600 font-medium hover:bg-slate-100/90 hover:text-slate-900'
+                        : 'bg-transparent text-slate-300 font-medium hover:bg-slate-800/70 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-cyan-400' : 'text-slate-400'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${
+                      isActive
+                        ? theme === 'light' ? 'text-sky-600' : 'text-cyan-400'
+                        : 'text-slate-400'
+                    }`} />
                     <span>{item.label}</span>
                   </div>
                   {item.badge !== undefined && (
-                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">
+                    <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white leading-none">
                       {item.badge}
                     </span>
                   )}

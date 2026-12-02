@@ -154,21 +154,21 @@ export const DashboardView: React.FC<Props> = ({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-            <div className="px-3.5 py-2 bg-slate-950/80 border border-slate-800 rounded-xl">
-              <span className="text-[10px] uppercase text-slate-400 font-semibold block">Avg / Unit Daily</span>
-              <span className="text-sm font-extrabold text-cyan-400 font-mono">{VILAASA_COMPLEX_SUMMARY.avgDailyLiters} L/d</span>
+            <div className="px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl shadow-xs">
+              <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">Avg / Unit Daily</span>
+              <span className="text-sm font-extrabold text-cyan-400 font-mono whitespace-nowrap">{VILAASA_COMPLEX_SUMMARY.avgDailyLiters} L/d</span>
             </div>
-            <div className="px-3.5 py-2 bg-slate-950/80 border border-slate-800 rounded-xl">
-              <span className="text-[10px] uppercase text-slate-400 font-semibold block">Complex Daily Total</span>
-              <span className="text-sm font-extrabold text-white font-mono">{VILAASA_COMPLEX_SUMMARY.totalDailyLiters.toLocaleString()} L/d</span>
+            <div className="px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl shadow-xs">
+              <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">Complex Daily Total</span>
+              <span className="text-sm font-extrabold text-white font-mono whitespace-nowrap">{VILAASA_COMPLEX_SUMMARY.totalDailyLiters.toLocaleString()} L/d</span>
             </div>
-            <div className="px-3.5 py-2 bg-slate-950/80 border border-slate-800 rounded-xl">
-              <span className="text-[10px] uppercase text-slate-400 font-semibold block">Mean Per-Capita</span>
-              <span className="text-sm font-extrabold text-emerald-400 font-mono">{VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD</span>
+            <div className="px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl shadow-xs">
+              <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">Mean Per-Capita</span>
+              <span className="text-sm font-extrabold text-emerald-400 font-mono whitespace-nowrap">{VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD</span>
             </div>
-            <div className="px-3.5 py-2 bg-slate-950/80 border border-slate-800 rounded-xl">
-              <span className="text-[10px] uppercase text-slate-400 font-semibold block">30-Day Society Total</span>
-              <span className="text-sm font-extrabold text-sky-400 font-mono">{(VILAASA_COMPLEX_SUMMARY.totalMonthlyLiters / 1000).toFixed(1)} kL</span>
+            <div className="px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl shadow-xs">
+              <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">30-Day Society Total</span>
+              <span className="text-sm font-extrabold text-sky-400 font-mono whitespace-nowrap">{(VILAASA_COMPLEX_SUMMARY.totalMonthlyLiters / 1000).toFixed(1)} kL</span>
             </div>
           </div>
 
@@ -185,7 +185,7 @@ export const DashboardView: React.FC<Props> = ({
 
       {/* Active Leak Alert Banner if active */}
       {activeLeaks.length > 0 && (
-        <div className="p-4 bg-gradient-to-r from-rose-950/60 via-slate-900 to-rose-950/30 border border-rose-500/50 rounded-2xl shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4 animate-pulse">
+        <div className="p-4 bg-gradient-to-r from-rose-950/60 via-slate-900 to-rose-950/30 border border-rose-500/40 rounded-2xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-xl bg-rose-500/20 text-rose-400 mt-0.5">
               <AlertTriangle className="w-5 h-5" />
@@ -218,19 +218,19 @@ export const DashboardView: React.FC<Props> = ({
         
         {/* Card 1: Today's Demand */}
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm hover:border-cyan-500/30 transition">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
-            <span className="font-semibold uppercase tracking-wider">
-              {formatTowerLabel(selectedZoneId)} Demand
+          <div className="flex items-center justify-between text-slate-400 text-xs mb-2 gap-2">
+            <span className="font-semibold uppercase tracking-wider truncate">
+              {selectedZoneId === AGGREGATE_FLAT_ID ? 'Society Avg / Unit' : `${formatTowerLabel(selectedZoneId)} Demand`}
             </span>
-            <Droplets className="w-4 h-4 text-cyan-400" />
+            <Droplets className="w-4 h-4 text-cyan-400 shrink-0" />
           </div>
-          <div className="text-2xl font-black text-white">
+          <div className="text-2xl font-black text-white whitespace-nowrap">
             {selectedFlat.daily_liters.toLocaleString()}{' '}
             <span className="text-xs font-semibold text-slate-400">Litres/day</span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-2 flex items-center justify-between">
-            <span>30-Day: {selectedFlat.monthly_liters.toLocaleString()} L</span>
-            <span className="text-emerald-400 font-semibold">{selectedFlat.lpcd} LPCD</span>
+          <div className="text-[11px] text-slate-400 mt-2 flex items-center justify-between gap-2">
+            <span className="whitespace-nowrap">30-Day: {Math.round(selectedFlat.monthly_liters).toLocaleString()} L</span>
+            <span className="text-emerald-400 font-semibold whitespace-nowrap">{selectedFlat.lpcd} LPCD</span>
           </div>
         </div>
 
@@ -251,18 +251,22 @@ export const DashboardView: React.FC<Props> = ({
 
         {/* Card 3: Occupancy & Climate */}
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm hover:border-amber-500/30 transition">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
-            <span className="font-semibold uppercase tracking-wider">
-              Flat Occupancy & Tier
+          <div className="flex items-center justify-between text-slate-400 text-xs mb-2 gap-2">
+            <span className="font-semibold uppercase tracking-wider truncate">
+              {selectedZoneId === AGGREGATE_FLAT_ID ? 'Avg Unit Occupancy' : 'Flat Occupancy & Tier'}
             </span>
-            <Flame className="w-4 h-4 text-amber-400" />
+            <Flame className="w-4 h-4 text-amber-400 shrink-0" />
           </div>
-          <div className="text-2xl font-black text-amber-400">
+          <div className="text-2xl font-black text-amber-400 whitespace-nowrap">
             {selectedFlat.occupants} Residents
           </div>
-          <div className="text-[11px] text-slate-400 mt-2 flex items-center justify-between">
-            <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">{selectedFlat.family_type} · {selectedFlat.tier}</span>
-            <span className="text-slate-300 font-semibold">30d: {selectedFlat.monthly_liters.toLocaleString()} L</span>
+          <div className="text-[11px] text-slate-400 mt-2 flex items-center justify-between gap-2">
+            <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium whitespace-nowrap truncate">
+              {selectedFlat.family_type} · {selectedFlat.tier}
+            </span>
+            <span className="text-slate-300 font-semibold whitespace-nowrap shrink-0">
+              30d: {Math.round(selectedFlat.monthly_liters).toLocaleString()} L
+            </span>
           </div>
         </div>
 

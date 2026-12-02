@@ -78,7 +78,7 @@ body.dark,
 
 /* Button & interactive states */
 .theme-light button.bg-slate-800,
-.theme-light button[class*="bg-slate-800"],
+.theme-light button[class*="bg-slate-800"]:not([class*="hover:bg-slate-800"]),
 .theme-light button.bg-slate-900,
 .theme-light button.bg-slate-950 {
   background-color: #f1f5f9 !important;
@@ -269,11 +269,11 @@ body.dark,
   box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
 }
 
-/* Modals & Dialogs */
+/* Modals & Dialogs (only full-screen fixed overlays, never inner cards) */
 .theme-light .fixed.inset-0.bg-slate-950\/80,
 .theme-light .fixed.inset-0.bg-black\/60,
 .theme-light .fixed.inset-0.bg-black\/70,
-.theme-light [class*="bg-slate-950/80"] {
+.theme-light .fixed[class*="bg-slate-950/80"] {
   background-color: rgba(15, 23, 42, 0.45) !important;
   backdrop-filter: blur(4px);
 }
