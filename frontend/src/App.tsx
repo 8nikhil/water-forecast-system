@@ -7,10 +7,7 @@ import { ForecastingView } from './views/ForecastingView';
 import { AnomaliesView } from './views/AnomaliesView';
 import { RecommendationsView } from './views/RecommendationsView';
 import { CommunityView } from './views/CommunityView';
-import { ReportsView } from './views/ReportsView';
 import { AdminView } from './views/AdminView';
-import { WeatherImpactView } from './views/WeatherImpactView';
-import { ModelMetricsView } from './views/ModelMetricsView';
 import { ConservationView } from './views/ConservationView';
 
 import { ManualReadingModal } from './components/ManualReadingModal';
@@ -30,7 +27,7 @@ import {
   Recommendation,
   ComparisonReport,
 } from './types';
-import { Droplets, Sparkles, Heart } from 'lucide-react';
+import { Droplets } from 'lucide-react';
 
 export function App() {
   const [currentView, setCurrentView] = useState<string>(() => {
@@ -265,14 +262,6 @@ export function App() {
         {currentView === 'community' && (
           <CommunityView initialComparison={comparison} />
         )}
-
-        {currentView === 'reports' && (
-          <ReportsView onOpenCsvImport={() => setCsvModalOpen(true)} />
-        )}
-
-        {currentView === 'weather' && <WeatherImpactView />}
-
-        {currentView === 'model-metrics' && <ModelMetricsView />}
 
         {currentView === 'admin' && <AdminView />}
       </main>
