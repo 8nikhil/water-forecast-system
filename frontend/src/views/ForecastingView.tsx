@@ -56,38 +56,9 @@ export const ForecastingView: React.FC<Props> = () => {
   // Selected Flat
   const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
 
-  // Compute aggregate stats for ALL_VILAASA
-  const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.occupants, 0), []);
-  const totalDailyLiters = useMemo(() => Math.round(VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.daily_liters, 0)), []);
-  const complexForm1aTargetL = Math.round(totalOccupants * 86.0);
-  const complexAvgLpcd = +(totalDailyLiters / totalOccupants).toFixed(1);
-
-  const complexAggregateFlat: VilaasaFlat = useMemo(() => ({
-    flat_id: 'ALL_VILAASA',
-    family_type: '10 Nuclear + 10 Joint',
-    occupants: totalOccupants,
-    tier: 'Complex Aggregate',
-    daily_liters: totalDailyLiters,
-    lpcd: complexAvgLpcd,
-    monthly_liters: totalDailyLiters * 30,
-    annual_liters: totalDailyLiters * 365,
-    form1a_target_lpcd: 86.0,
-    form1a_target_liters: complexForm1aTargetL,
-    end_use: {
-      bathing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.bathing_l, 0) * 10) / 10,
-      toilet_flushing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.toilet_flushing_l, 0) * 10) / 10,
-      washing_clothes_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_clothes_l, 0) * 10) / 10,
-      washing_utensils_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_utensils_l, 0) * 10) / 10,
-      house_cleaning_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.house_cleaning_l, 0) * 10) / 10,
-      drinking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.drinking_l, 0) * 10) / 10,
-      cooking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.cooking_l, 0) * 10) / 10,
-    }
-  }), [totalOccupants, totalDailyLiters, complexAvgLpcd, complexForm1aTargetL]);
-
   const currentFlat: VilaasaFlat = useMemo(() => {
-    if (selectedFlatId === 'ALL_VILAASA') return complexAggregateFlat;
     return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId, complexAggregateFlat]);
+  }, [selectedFlatId]);
 
   // --- TAB 1: Single Daily Forecast Inputs & State ---
   const [dailyDate, setDailyDate] = useState<string>(() => {
@@ -114,7 +85,7 @@ export const ForecastingView: React.FC<Props> = () => {
     const rainFactor = Math.max(0.85, 1 - (precip * 0.006));
 
     const predicted = +(baseDemand * tempFactor * rainFactor).toFixed(1);
-    const rmse = VILAASA_MODEL_METRICS.rmse_litres * (selectedFlatId === 'ALL_VILAASA' ? Math.sqrt(20) : 1);
+    const rmse = VILAASA_MODEL_METRICS.rmse_litres;
     const lowerCi = +(Math.max(10, predicted - 1.96 * (rmse * 0.5))).toFixed(1);
     const upperCi = +(predicted + 1.96 * (rmse * 0.5)).toFixed(1);
 
@@ -142,7 +113,7 @@ export const ForecastingView: React.FC<Props> = () => {
   const horizonSeries = useMemo(() => {
     const timeseries = VILAASA_FLAT_TIMESERIES[selectedFlatId] || VILAASA_FLAT_TIMESERIES['A-101'] || [];
     const baseSlice = timeseries.slice(0, horizonDays);
-    const rmse = VILAASA_MODEL_METRICS.rmse_litres * (selectedFlatId === 'ALL_VILAASA' ? Math.sqrt(20) : 1);
+    const rmse = VILAASA_MODEL_METRICS.rmse_litres;
 
     return baseSlice.map((p, idx) => {
       // Simulate forward recursive projections
@@ -274,7 +245,7 @@ export const ForecastingView: React.FC<Props> = () => {
                 </span>
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Generates high-precision point predictions, multi-day horizons, and monthly water budgets across 20 Migsun Vilaasa flats ({totalOccupants} residents).
+                Generates high-precision point predictions, multi-day horizons, and monthly water budgets across 20 Migsun Vilaasa flats (100 residents).
               </p>
             </div>
           </div>
@@ -289,9 +260,6 @@ export const ForecastingView: React.FC<Props> = () => {
             onChange={(e) => setSelectedFlatId(e.target.value)}
             className="bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-500 cursor-pointer"
           >
-            <option value="ALL_VILAASA" className="bg-slate-900 text-cyan-300">
-              All Flats / Complex Aggregate ({totalOccupants} Residents)
-            </option>
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                 Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ - {f.tier})
@@ -470,16 +438,14 @@ export const ForecastingView: React.FC<Props> = () => {
                     </span>
                   </div>
                   <h3 className="text-lg font-extrabold text-white mt-1">
-                    {selectedFlatId === 'ALL_VILAASA'
-                      ? `Migsun Vilaasa Complex Aggregate (${totalOccupants} Residents)`
-                      : `Flat ${selectedFlatId} (${currentFlat.family_type} · ${currentFlat.occupants} Occupants)`}
+                    Flat {selectedFlatId} ({currentFlat.family_type} · {currentFlat.occupants} Occupants)
                   </h3>
                 </div>
 
                 <div className="text-right">
                   <span className="text-xs text-slate-400 block">Expected Model MAE</span>
                   <span className="text-xs font-bold text-slate-300">
-                    ±{(VILAASA_MODEL_METRICS.mae_litres * (selectedFlatId === 'ALL_VILAASA' ? Math.sqrt(20) : 1)).toFixed(2)} Litres
+                    ±{VILAASA_MODEL_METRICS.mae_litres.toFixed(2)} Litres
                   </span>
                 </div>
               </div>
@@ -556,7 +522,7 @@ export const ForecastingView: React.FC<Props> = () => {
                 <TrendingUp className="w-5 h-5 text-cyan-400" />
                 Recursive Multi-Day Forecast Horizon ({horizonDays} Days) —{' '}
                 <span className="text-cyan-400">
-                  {selectedFlatId === 'ALL_VILAASA' ? 'All Flats' : `Flat ${selectedFlatId}`}
+                  Flat {selectedFlatId}
                 </span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -699,7 +665,7 @@ export const ForecastingView: React.FC<Props> = () => {
                 <Layers className="w-5 h-5 text-cyan-400" />
                 Calendar Month Water Budget & Planning —{' '}
                 <span className="text-cyan-400">
-                  {selectedFlatId === 'ALL_VILAASA' ? 'All Flats' : `Flat ${selectedFlatId}`}
+                  Flat {selectedFlatId}
                 </span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -885,7 +851,7 @@ export const ForecastingView: React.FC<Props> = () => {
             </div>
 
             <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
-              <span>Conservation path active for {selectedFlatId === 'ALL_VILAASA' ? 'all 20 flats' : `Flat ${selectedFlatId}`}</span>
+              <span>Conservation path active for Flat {selectedFlatId}</span>
               <span className="text-emerald-400 font-bold">Optimal Household Conservation Plan</span>
             </div>
           </div>

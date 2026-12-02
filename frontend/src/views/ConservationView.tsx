@@ -35,7 +35,7 @@ import {
 } from '../data/migsunVilaasaData';
 
 export const ConservationView: React.FC = () => {
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('ALL_VILAASA');
+  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
   const [analysisDays, setAnalysisDays] = useState<number>(30);
 
   // Household Intervention Simulation State
@@ -45,38 +45,14 @@ export const ConservationView: React.FC = () => {
   const [leakPrevention, setLeakPrevention] = useState<boolean>(false);
 
   const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((a, f) => a + f.occupants, 0), []);
-  const totalDailyLiters = useMemo(() => +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.daily_liters, 0)).toFixed(1), []);
 
   const currentFlat: VilaasaFlat = useMemo(() => {
-    if (selectedFlatId === 'ALL_VILAASA') {
-      return {
-        flat_id: 'ALL_VILAASA',
-        family_type: '10 Nuclear + 10 Joint',
-        occupants: totalOccupants,
-        tier: 'Complex Aggregate',
-        daily_liters: totalDailyLiters,
-        lpcd: +(totalDailyLiters / totalOccupants).toFixed(2),
-        monthly_liters: Math.round(totalDailyLiters * 30),
-        annual_liters: Math.round(totalDailyLiters * 365),
-        form1a_target_lpcd: 86.0,
-        form1a_target_liters: Math.round(totalOccupants * 86.0),
-        end_use: {
-          bathing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.bathing_l, 0) * 10) / 10,
-          toilet_flushing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.toilet_flushing_l, 0) * 10) / 10,
-          washing_clothes_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_clothes_l, 0) * 10) / 10,
-          washing_utensils_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_utensils_l, 0) * 10) / 10,
-          house_cleaning_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.house_cleaning_l, 0) * 10) / 10,
-          drinking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.drinking_l, 0) * 10) / 10,
-          cooking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.cooking_l, 0) * 10) / 10,
-        }
-      };
-    }
     return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId, totalOccupants, totalDailyLiters]);
+  }, [selectedFlatId]);
 
   // Build timeseries with Form-1A variance & anomaly markers
   const timelineData = useMemo(() => {
-    const raw = (VILAASA_FLAT_TIMESERIES[selectedFlatId] || VILAASA_FLAT_TIMESERIES['ALL_VILAASA'] || []).slice(-analysisDays);
+    const raw = (VILAASA_FLAT_TIMESERIES[selectedFlatId] || VILAASA_FLAT_TIMESERIES['A-101'] || []).slice(-analysisDays);
     const mean = raw.reduce((a, p) => a + p.actual_liters, 0) / (raw.length || 1);
     const std = Math.sqrt(raw.reduce((a, p) => a + Math.pow(p.actual_liters - mean, 2), 0) / (raw.length || 1)) || 1;
 
@@ -104,7 +80,7 @@ export const ConservationView: React.FC = () => {
           date: d.date,
           severity: isHigh ? 'critical' : 'high',
           anomaly_type: d.lpcd > 95 ? 'over_target_surge' : 'weekend_peak_draw',
-          description: `${selectedFlatId === 'ALL_VILAASA' ? 'Complex draw' : `Flat ${selectedFlatId}`} reached ${d.actual_liters} L (${d.lpcd} LPCD), exceeding the 86.0 LPCD Form-1A threshold by ${d.excess_liters} L.`,
+          description: `Flat ${selectedFlatId} reached ${d.actual_liters} L (${d.lpcd} LPCD), exceeding the 86.0 LPCD Form-1A threshold by ${d.excess_liters} L.`,
           recommended_action: d.excess_liters > 20
             ? 'Inspect toilet flapper seals and restrict continuous shower flow via 3-star aerator check.'
             : 'Balance laundry cycles evenly across weekdays to eliminate weekend surge peaks.'
@@ -202,9 +178,6 @@ export const ConservationView: React.FC = () => {
               onChange={(e) => setSelectedFlatId(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
-              <option value="ALL_VILAASA" className="bg-slate-900 text-cyan-300">
-                All 20 Flats ({totalOccupants} Residents)
-              </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                   Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ · {f.lpcd} LPCD)
@@ -305,7 +278,7 @@ export const ConservationView: React.FC = () => {
             </p>
           </div>
           <span className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300">
-            {selectedFlatId === 'ALL_VILAASA' ? `All 20 Flats (${totalOccupants} Occ)` : `Flat ${selectedFlatId} (${currentFlat.family_type})`}
+            Flat {selectedFlatId} ({currentFlat.family_type})
           </span>
         </div>
 

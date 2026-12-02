@@ -26,7 +26,7 @@ import {
 } from '../data/migsunVilaasaData';
 
 export const WeatherImpactView: React.FC = () => {
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('ALL_VILAASA');
+  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
   const [selectedRangeDays, setSelectedRangeDays] = useState<number>(30);
 
   // Weather scenario simulation states
@@ -35,32 +35,13 @@ export const WeatherImpactView: React.FC = () => {
   const [smartRainConservation, setSmartRainConservation] = useState<boolean>(true);
 
   const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((a, f) => a + f.occupants, 0), []);
-  const totalDailyLiters = useMemo(() => +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.daily_liters, 0)).toFixed(1), []);
 
   const currentFlat: VilaasaFlat = useMemo(() => {
-    if (selectedFlatId === 'ALL_VILAASA') {
-      return {
-        flat_id: 'ALL_VILAASA',
-        family_type: '10 Nuclear + 10 Joint',
-        occupants: totalOccupants,
-        tier: 'Complex Aggregate',
-        daily_liters: totalDailyLiters,
-        lpcd: +(totalDailyLiters / totalOccupants).toFixed(2),
-        monthly_liters: Math.round(totalDailyLiters * 30),
-        annual_liters: Math.round(totalDailyLiters * 365),
-        form1a_target_lpcd: 86.0,
-        form1a_target_liters: Math.round(totalOccupants * 86.0),
-        end_use: {
-          bathing_l: 0, toilet_flushing_l: 0, washing_clothes_l: 0,
-          washing_utensils_l: 0, house_cleaning_l: 0, drinking_l: 0, cooking_l: 0
-        }
-      };
-    }
     return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId, totalOccupants, totalDailyLiters]);
+  }, [selectedFlatId]);
 
   const series = useMemo(() => {
-    const raw = VILAASA_FLAT_TIMESERIES[selectedFlatId] || VILAASA_FLAT_TIMESERIES['ALL_VILAASA'] || [];
+    const raw = VILAASA_FLAT_TIMESERIES[selectedFlatId] || VILAASA_FLAT_TIMESERIES['A-101'] || [];
     return raw.slice(-selectedRangeDays);
   }, [selectedFlatId, selectedRangeDays]);
 
@@ -169,9 +150,6 @@ export const WeatherImpactView: React.FC = () => {
               onChange={(e) => setSelectedFlatId(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
-              <option value="ALL_VILAASA" className="bg-slate-900 text-cyan-300">
-                All 20 Flats ({totalOccupants} Residents)
-              </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                   Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ)
@@ -280,7 +258,7 @@ export const WeatherImpactView: React.FC = () => {
               <span>Historical Telemetry: Consumption vs Ambient Temperature & Rainfall</span>
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Dual-axis multi-variable view for {selectedFlatId === 'ALL_VILAASA' ? 'all 20 flats' : `Flat ${selectedFlatId}`} over {selectedRangeDays} monitored days.
+              Dual-axis multi-variable view for Flat {selectedFlatId} over {selectedRangeDays} monitored days.
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs">
@@ -346,7 +324,7 @@ export const WeatherImpactView: React.FC = () => {
               <h2 className="text-base font-bold text-white">Climate Impact Simulator</h2>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              Simulate seasonal heatwaves or monsoon shifts for {selectedFlatId === 'ALL_VILAASA' ? 'Migsun Vilaasa Complex' : `Flat ${selectedFlatId}`}.
+              Simulate seasonal heatwaves or monsoon shifts for Flat {selectedFlatId}.
             </p>
           </div>
 

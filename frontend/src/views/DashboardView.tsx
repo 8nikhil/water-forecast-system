@@ -63,42 +63,10 @@ export const DashboardView: React.FC<Props> = ({
   const [timeRange, setTimeRange] = useState<'7d' | '14d' | '30d'>('30d');
   const [selectedFlat, setSelectedFlat] = useState<VilaasaFlat>(VILAASA_FLATS_LIST[0]);
 
-  // Aggregate stats for ALL_VILAASA
-  const totalOccupants = VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.occupants, 0);
-  const totalDailyLiters = Math.round(VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.daily_liters, 0));
-  const complexForm1aTargetL = Math.round(totalOccupants * 86.0);
-  const complexAvgLpcd = +(totalDailyLiters / totalOccupants).toFixed(1);
-
-  const complexAggregateFlat: VilaasaFlat = {
-    flat_id: 'ALL_VILAASA',
-    family_type: '10 Nuclear + 10 Joint',
-    occupants: totalOccupants,
-    tier: 'Complex Aggregate',
-    daily_liters: totalDailyLiters,
-    lpcd: complexAvgLpcd,
-    monthly_liters: totalDailyLiters * 30,
-    annual_liters: totalDailyLiters * 365,
-    form1a_target_lpcd: 86.0,
-    form1a_target_liters: complexForm1aTargetL,
-    end_use: {
-      bathing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.bathing_l, 0) * 10) / 10,
-      toilet_flushing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.toilet_flushing_l, 0) * 10) / 10,
-      washing_clothes_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_clothes_l, 0) * 10) / 10,
-      washing_utensils_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_utensils_l, 0) * 10) / 10,
-      house_cleaning_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.house_cleaning_l, 0) * 10) / 10,
-      drinking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.drinking_l, 0) * 10) / 10,
-      cooking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.cooking_l, 0) * 10) / 10,
-    }
-  };
-
   const handleZoneChange = (zoneId: string) => {
     setSelectedZoneId(zoneId);
-    if (zoneId === 'ALL_VILAASA') {
-      setSelectedFlat(complexAggregateFlat);
-    } else {
-      const found = VILAASA_FLATS_LIST.find((f) => f.flat_id === zoneId);
-      if (found) setSelectedFlat(found);
-    }
+    const found = VILAASA_FLATS_LIST.find((f) => f.flat_id === zoneId);
+    if (found) setSelectedFlat(found);
   };
 
   // Get timeseries records for selected zone
@@ -143,7 +111,7 @@ export const DashboardView: React.FC<Props> = ({
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Real-time smart meter telemetry for {selectedZoneId === 'ALL_VILAASA' ? `Migsun Vilaasa Complex (20 Flats · ${totalOccupants} Residents)` : `Flat ${selectedZoneId} (${selectedFlat.family_type} · ${selectedFlat.occupants} Occupants)`} with Form-1A design benchmarks and trained {VILAASA_MODEL_METRICS.algorithm} predictions.
+            Real-time smart meter telemetry for Flat {selectedZoneId} ({selectedFlat.family_type} · {selectedFlat.occupants} Occupants) with Form-1A design benchmarks and trained {VILAASA_MODEL_METRICS.algorithm} predictions.
           </p>
         </div>
 
@@ -155,9 +123,6 @@ export const DashboardView: React.FC<Props> = ({
             onChange={(e) => handleZoneChange(e.target.value)}
             className="bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-500"
           >
-            <option value="ALL_VILAASA">
-              Migsun Vilaasa (All 20 Flats - {totalOccupants} Residents)
-            </option>
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id}>
                 Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ - {f.tier})
@@ -204,7 +169,7 @@ export const DashboardView: React.FC<Props> = ({
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm hover:border-cyan-500/30 transition">
           <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
             <span className="font-semibold uppercase tracking-wider">
-              {selectedZoneId === 'ALL_VILAASA' ? 'Complex Monitored Demand' : `Flat ${selectedZoneId} Demand`}
+              Flat {selectedZoneId} Demand
             </span>
             <Droplets className="w-4 h-4 text-cyan-400" />
           </div>
@@ -282,7 +247,7 @@ export const DashboardView: React.FC<Props> = ({
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-cyan-400" />
-                {selectedZoneId === 'ALL_VILAASA' ? 'Migsun Vilaasa Complex' : `Flat ${selectedZoneId}`} Daily Consumption vs Form-1A Design Benchmark (86 LPCD)
+                Flat {selectedZoneId} Daily Consumption vs Form-1A Design Benchmark (86 LPCD)
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Telemetry for Oct 01–30, 2026: Solid line is actual consumption, dashed green is Form-1A design limit ({selectedFlat.form1a_target_liters} L), purple is {VILAASA_MODEL_METRICS.algorithm} forecast.
@@ -479,7 +444,7 @@ export const DashboardView: React.FC<Props> = ({
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <PieChart className="w-4 h-4 text-cyan-400" />
-              {selectedZoneId === 'ALL_VILAASA' ? 'Migsun Vilaasa Complex' : `Flat ${selectedZoneId}`} Sub-Metered End-Use Breakdown
+              Flat {selectedZoneId} Sub-Metered End-Use Breakdown
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
               MoEFCC Form-1A empirical sub-metered water distribution across 7 household consumption channels.
@@ -533,8 +498,8 @@ export const DashboardView: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Per-Resident Activity Consumption Table (when individual flat selected) */}
-      {selectedZoneId !== 'ALL_VILAASA' && selectedFlat.residents && selectedFlat.residents.length > 0 && (
+      {/* Per-Resident Activity Consumption Table */}
+      {selectedFlat.residents && selectedFlat.residents.length > 0 && (
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>

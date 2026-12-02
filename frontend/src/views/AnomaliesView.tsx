@@ -19,7 +19,7 @@ interface Props {
 }
 
 export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
-  const [selectedFlatFilter, setSelectedFlatFilter] = useState<string>('ALL_VILAASA');
+  const [selectedFlatFilter, setSelectedFlatFilter] = useState<string>('A-101');
   const [filter, setFilter] = useState<'all' | 'active' | 'resolved' | 'dismissed'>('all');
   const [scanning, setScanning] = useState<boolean>(false);
   const [scanResult, setScanResult] = useState<string | null>(null);
@@ -85,7 +85,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
   }, [budgetLpcd, localStatuses]);
 
   const filtered = flatAnomalies.filter((a) => {
-    if (selectedFlatFilter !== 'ALL_VILAASA' && a.flat_id !== selectedFlatFilter) return false;
+    if (a.flat_id !== selectedFlatFilter) return false;
     if (filter === 'all') return true;
     if (filter === 'active') return a.status === 'active' || a.status === 'investigating';
     return a.status === filter;
@@ -156,7 +156,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
               </span>
             ) : (
               <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                All 20 Flats Normal
+                Flat {selectedFlatFilter} Normal
               </span>
             )}
           </div>
@@ -173,10 +173,9 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
               onChange={(e) => setSelectedFlatFilter(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
-              <option value="ALL_VILAASA" className="bg-slate-900 text-cyan-300">All 20 Flats</option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                  Flat {f.flat_id} ({f.family_type})
+                  Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ)
                 </option>
               ))}
             </select>

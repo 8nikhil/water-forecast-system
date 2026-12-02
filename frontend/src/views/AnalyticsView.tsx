@@ -55,39 +55,10 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
   const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
   const [horizonDays, setHorizonDays] = useState<number>(30);
 
-  // Compute aggregate stats for ALL_VILAASA
-  const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.occupants, 0), []);
-  const totalDailyLiters = useMemo(() => Math.round(VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.daily_liters, 0)), []);
-  const complexForm1aTargetL = Math.round(totalOccupants * 86.0);
-  const complexAvgLpcd = +(totalDailyLiters / totalOccupants).toFixed(1);
-
-  const complexAggregateFlat: VilaasaFlat = useMemo(() => ({
-    flat_id: 'ALL_VILAASA',
-    family_type: '10 Nuclear + 10 Joint',
-    occupants: totalOccupants,
-    tier: 'Complex Aggregate',
-    daily_liters: totalDailyLiters,
-    lpcd: complexAvgLpcd,
-    monthly_liters: totalDailyLiters * 30,
-    annual_liters: totalDailyLiters * 365,
-    form1a_target_lpcd: 86.0,
-    form1a_target_liters: complexForm1aTargetL,
-    end_use: {
-      bathing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.bathing_l, 0) * 10) / 10,
-      toilet_flushing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.toilet_flushing_l, 0) * 10) / 10,
-      washing_clothes_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_clothes_l, 0) * 10) / 10,
-      washing_utensils_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_utensils_l, 0) * 10) / 10,
-      house_cleaning_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.house_cleaning_l, 0) * 10) / 10,
-      drinking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.drinking_l, 0) * 10) / 10,
-      cooking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.cooking_l, 0) * 10) / 10,
-    }
-  }), [totalOccupants, totalDailyLiters, complexAvgLpcd, complexForm1aTargetL]);
-
   // Current Flat object
   const currentFlat: VilaasaFlat = useMemo(() => {
-    if (selectedFlatId === 'ALL_VILAASA') return complexAggregateFlat;
     return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId, complexAggregateFlat]);
+  }, [selectedFlatId]);
 
   // Timeseries slice for selected flat
   const flatTimeseries: FlatTimeseriesPoint[] = useMemo(() => {
@@ -198,7 +169,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Empirical smart meter telemetry across 20 flats ({totalOccupants} residents: 10 Nuclear, 10 Joint), Form-1A clearance benchmarks, and sub-metered end-use distribution.
+            Empirical smart meter telemetry across 20 flats (100 residents: 10 Nuclear, 10 Joint), Form-1A clearance benchmarks, and sub-metered end-use distribution.
           </p>
         </div>
 
@@ -212,9 +183,6 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
               onChange={(e) => setSelectedFlatId(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
-              <option value="ALL_VILAASA" className="bg-slate-900 text-cyan-300">
-                All Flats / Complex Aggregate ({totalOccupants} Residents)
-              </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                   Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ - {f.tier})
@@ -327,7 +295,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                   <span>
                     Daily Water Demand & AI Model Telemetry (Last {horizonDays} Days) —{' '}
                     <span className="text-cyan-400">
-                      {selectedFlatId === 'ALL_VILAASA' ? 'All 20 Flats Combined' : `Flat ${selectedFlatId}`}
+                      Flat {selectedFlatId}
                     </span>
                   </span>
                 </h2>
@@ -543,7 +511,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
               <span>Sub-Metered End-Use Attribution (7 Household Channels)</span>
             </h2>
             <p className="text-xs text-slate-400 mb-3">
-              Breakdown based on empirical audit data for {selectedFlatId === 'ALL_VILAASA' ? 'all 20 flats' : `Flat ${selectedFlatId}`}.
+              Breakdown based on empirical audit data for Flat {selectedFlatId}.
             </p>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">

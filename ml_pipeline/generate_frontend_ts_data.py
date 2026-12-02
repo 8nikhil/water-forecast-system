@@ -129,38 +129,6 @@ def main():
             for _, r in sub.iterrows()
         ]
 
-    # ALL_VILAASA aggregate series
-    agg_df = (
-        df_all.groupby("Date")
-        .agg(
-            actual=("House_Daily_Consumption_L", "sum"),
-            predicted=("predicted_liters", "sum"),
-            occ=("Occupants", "sum"),
-            temp=("Temperature_C", "mean"),
-            rain=("Rainfall_mm", "max"),
-            leaks=("Leak_Flag", "sum"),
-        )
-        .reset_index()
-        .sort_values("Date")
-    )
-    ts_map["ALL_VILAASA"] = [
-        {
-            "date": str(r["Date"]),
-            "short_date": pd.Timestamp(r["Date"]).strftime("%d %b"),
-            "day_of_week": pd.Timestamp(r["Date"]).strftime("%A"),
-            "actual_liters": round(float(r["actual"]), 1),
-            "lpcd": round(float(r["actual"]) / int(r["occ"]), 2),
-            "predicted_liters": round(float(r["predicted"]), 1),
-            "form1a_target_liters": round(int(r["occ"]) * 86.0, 1),
-            "temperature_c": round(float(r["temp"]), 1),
-            "rainfall_mm": round(float(r["rain"]), 1),
-            "supply_source": "Municipal + Borewell",
-            "leak_flag": int(r["leaks"]),
-            "notes": f"20 Flats ({int(r['occ'])} Residents)",
-        }
-        for _, r in agg_df.iterrows()
-    ]
-
     champ_name = audit_metrics.get("model_architecture", "Linear Regression")
     test_m = audit_metrics.get("test_metrics", {})
     train_m = audit_metrics.get("train_metrics", {})
@@ -234,7 +202,7 @@ export interface VilaasaResidentRecord {{
 
 export interface VilaasaFlat {{
   flat_id: string;
-  family_type: 'Nuclear' | 'Joint' | 'Complex Aggregate' | string;
+  family_type: 'Nuclear' | 'Joint' | string;
   occupants: number;
   tier: 'Low' | 'Moderate' | 'High' | string;
   daily_liters: number;

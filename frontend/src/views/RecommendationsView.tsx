@@ -29,7 +29,7 @@ interface FlatTip {
 }
 
 export const RecommendationsView: React.FC<Props> = () => {
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('ALL_VILAASA');
+  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [statuses, setStatuses] = useState<Record<number, 'pending' | 'in_progress' | 'implemented'>>({
@@ -37,34 +37,10 @@ export const RecommendationsView: React.FC<Props> = () => {
   });
 
   const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((a, f) => a + f.occupants, 0), []);
-  const totalDailyLiters = useMemo(() => +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.daily_liters, 0)).toFixed(1), []);
 
   const currentFlat: VilaasaFlat = useMemo(() => {
-    if (selectedFlatId === 'ALL_VILAASA') {
-      return {
-        flat_id: 'ALL_VILAASA',
-        family_type: '10 Nuclear + 10 Joint',
-        occupants: totalOccupants,
-        tier: 'Complex Aggregate',
-        daily_liters: totalDailyLiters,
-        lpcd: +(totalDailyLiters / totalOccupants).toFixed(2),
-        monthly_liters: Math.round(totalDailyLiters * 30),
-        annual_liters: Math.round(totalDailyLiters * 365),
-        form1a_target_lpcd: 86.0,
-        form1a_target_liters: Math.round(totalOccupants * 86.0),
-        end_use: {
-          bathing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.bathing_l, 0) * 10) / 10,
-          toilet_flushing_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.toilet_flushing_l, 0) * 10) / 10,
-          washing_clothes_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_clothes_l, 0) * 10) / 10,
-          washing_utensils_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_utensils_l, 0) * 10) / 10,
-          house_cleaning_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.house_cleaning_l, 0) * 10) / 10,
-          drinking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.drinking_l, 0) * 10) / 10,
-          cooking_l: Math.round(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.cooking_l, 0) * 10) / 10,
-        }
-      };
-    }
     return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId, totalOccupants, totalDailyLiters]);
+  }, [selectedFlatId]);
 
   // Dynamically generate conservation tips from the flat's 7 measured activities
   const tips: FlatTip[] = useMemo(() => {
@@ -174,9 +150,6 @@ export const RecommendationsView: React.FC<Props> = () => {
             onChange={(e) => setSelectedFlatId(e.target.value)}
             className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
           >
-            <option value="ALL_VILAASA" className="bg-slate-900 text-cyan-300">
-              All 20 Flats ({totalOccupants} Residents)
-            </option>
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                 Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ · {f.lpcd} LPCD)
@@ -220,7 +193,7 @@ export const RecommendationsView: React.FC<Props> = () => {
           </div>
 
           <div className="sm:border-l sm:border-slate-800 sm:pl-6 text-xs text-slate-400">
-            <span className="font-semibold text-slate-300 block mb-1">Target Scope ({selectedFlatId === 'ALL_VILAASA' ? 'Complex' : `Flat ${selectedFlatId}`}):</span>
+            <span className="font-semibold text-slate-300 block mb-1">Target Scope (Flat {selectedFlatId}):</span>
             <div className="space-y-1 font-mono">
               <div className="flex justify-between">
                 <span>Family Profile:</span>

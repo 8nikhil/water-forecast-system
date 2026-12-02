@@ -17,37 +17,13 @@ interface Props {
 }
 
 export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('ALL_VILAASA');
+  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
 
   const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((a, f) => a + f.occupants, 0), []);
-  const totalDailyLiters = useMemo(() => +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.daily_liters, 0)).toFixed(1), []);
 
   const currentFlat: VilaasaFlat = useMemo(() => {
-    if (selectedFlatId === 'ALL_VILAASA') {
-      return {
-        flat_id: 'ALL_VILAASA',
-        family_type: '10 Nuclear + 10 Joint',
-        occupants: totalOccupants,
-        tier: 'Complex Aggregate',
-        daily_liters: totalDailyLiters,
-        lpcd: +(totalDailyLiters / totalOccupants).toFixed(2),
-        monthly_liters: Math.round(totalDailyLiters * 30),
-        annual_liters: Math.round(totalDailyLiters * 365),
-        form1a_target_lpcd: 86.0,
-        form1a_target_liters: Math.round(totalOccupants * 86.0),
-        end_use: {
-          bathing_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.bathing_l, 0)).toFixed(1),
-          toilet_flushing_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.toilet_flushing_l, 0)).toFixed(1),
-          washing_clothes_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_clothes_l, 0)).toFixed(1),
-          washing_utensils_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_utensils_l, 0)).toFixed(1),
-          house_cleaning_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.house_cleaning_l, 0)).toFixed(1),
-          drinking_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.drinking_l, 0)).toFixed(1),
-          cooking_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.cooking_l, 0)).toFixed(1),
-        }
-      };
-    }
     return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId, totalOccupants, totalDailyLiters]);
+  }, [selectedFlatId]);
 
   const auditStats = useMemo(() => {
     const monthlyL = currentFlat.monthly_liters;
@@ -57,7 +33,7 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
     const form1aMonthlyCap = Math.round(currentFlat.form1a_target_liters * 30);
     const excessMonthlyL = Math.max(0, Math.round(monthlyL - form1aMonthlyCap));
     const excessCostInr = Math.round(excessMonthlyL * 0.028);
-    const reportCode = selectedFlatId === 'ALL_VILAASA' ? 'AUD-VILAASA-COMPLEX-202610' : `AUD-VILAASA-${selectedFlatId}-202610`;
+    const reportCode = `AUD-VILAASA-${selectedFlatId}-202610`;
 
     return {
       monthlyL,
@@ -117,9 +93,6 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
               onChange={(e) => setSelectedFlatId(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
-              <option value="ALL_VILAASA" className="bg-slate-900 text-cyan-300">
-                Complex Audit (All 20 Flats · {totalOccupants} Occ)
-              </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                   Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ)
@@ -167,7 +140,7 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
               Comprehensive Residential Water &amp; End-Use Audit
             </h2>
             <p className="text-xs text-slate-400 print:text-slate-600 mt-1">
-              Issued for {selectedFlatId === 'ALL_VILAASA' ? 'Migsun Vilaasa Complex (20 Flats)' : `Flat ${selectedFlatId} (${currentFlat.family_type} Household)`} • Sector ETA-2, Greater Noida
+              Issued for Flat {selectedFlatId} ({currentFlat.family_type} Household) • Sector ETA-2, Greater Noida
             </p>
           </div>
 
@@ -263,8 +236,8 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
           </div>
         </div>
 
-        {/* Individual Resident Member Table when single flat is selected */}
-        {selectedFlatId !== 'ALL_VILAASA' && currentFlat.residents && (
+        {/* Individual Resident Member Table */}
+        {currentFlat.residents && (
           <div>
             <h3 className="text-sm font-bold text-white print:text-black uppercase tracking-wider mb-3 flex items-center gap-2">
               <Users className="w-4 h-4 text-sky-400" />
