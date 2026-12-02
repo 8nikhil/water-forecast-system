@@ -240,14 +240,14 @@ export const ForecastingView: React.FC<Props> = () => {
               <TrendingUp className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-white flex items-center gap-2">
-                Water Demand Forecasting Engine
+              <h1 className="text-xl font-bold text-white flex flex-wrap items-center gap-2">
+                Water Demand Forecasting
                 <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                  ML-Powered ({VILAASA_MODEL_METRICS.r2_percentage}% R²)
+                  {VILAASA_MODEL_METRICS.algorithm} · MAE ±{VILAASA_MODEL_METRICS.mae_litres} L
                 </span>
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Generates high-precision point predictions, multi-day horizons, and monthly water budgets across {VILAASA_MODEL_METRICS.total_flats} Migsun Vilaasa flats ({VILAASA_MODEL_METRICS.total_residents} residents · {VILAASA_MODEL_METRICS.mean_lpcd} LPCD avg).
+                Estimates daily consumption, multi-day horizons, and monthly budgets across {VILAASA_MODEL_METRICS.total_flats} Migsun Vilaasa units using weather/lag sensitivity around unit baselines.
               </p>
             </div>
           </div>
@@ -502,7 +502,7 @@ export const ForecastingView: React.FC<Props> = () => {
             <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                Validated against {VILAASA_MODEL_METRICS.algorithm} ({VILAASA_MODEL_METRICS.r2_percentage}% R²)
+                {VILAASA_MODEL_METRICS.algorithm} (Holdout R² {(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(4)} · Scenario Estimate)
               </span>
               <button
                 onClick={() => setActiveTab('horizon')}

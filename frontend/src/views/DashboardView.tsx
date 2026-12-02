@@ -103,16 +103,18 @@ export const DashboardView: React.FC<Props> = ({
       {/* Top Welcome & Zone Switcher Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 bg-slate-900 border border-slate-800 rounded-3xl shadow-xl">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-bold text-white">
-              AquaPulse Water Analytics & Forecasting Platform
+              Migsun Vilaasa Water Monitoring &amp; Demand Overview
             </h1>
-            <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              AI Engine v2.0
+            <span className="px-2 py-0.5 text-[10px] font-semibold uppercase rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+              Forecasting Model · Oct 01–30, 2026
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Real-time smart meter telemetry for {formatTowerLabel(selectedZoneId)} ({selectedFlat.family_type} · {selectedFlat.occupants} Occupants) with Form-1A design benchmarks and trained {VILAASA_MODEL_METRICS.algorithm} predictions.
+            {selectedZoneId === AGGREGATE_FLAT_ID
+              ? `Society overview for ${formatTowerLabel(selectedZoneId)} (${VILAASA_COMPLEX_SUMMARY.totalResidents} residents). Daily time series combines baseline records with weather-adjusted simulation.`
+              : `Unit telemetry for ${formatTowerLabel(selectedZoneId)} (${selectedFlat.family_type} · ${selectedFlat.occupants} occupants). Daily curve derived from resident baseline + weather model.`}
           </p>
         </div>
 
@@ -136,38 +138,38 @@ export const DashboardView: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Complex Aggregate & Average Telemetry Section (Always visible at top) */}
+      {/* Building Consumption Summary Section (Always visible at top) */}
       <div className="p-4 bg-gradient-to-r from-cyan-950/35 via-slate-900 to-sky-950/35 border border-cyan-500/25 rounded-2xl shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                Complex Aggregate &amp; Average
+                Building Consumption Summary
               </span>
               <span className="text-xs font-semibold text-slate-300">
-                All {VILAASA_COMPLEX_SUMMARY.totalUnits} Separate Units · {VILAASA_COMPLEX_SUMMARY.totalResidents} Residents
+                {VILAASA_COMPLEX_SUMMARY.totalUnits} Separate Units · {VILAASA_COMPLEX_SUMMARY.totalResidents} Residents · Data Period: Oct 01–30, 2026
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Society average across Towers A–D sits at <strong className="text-cyan-300">{VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD</strong> ({VILAASA_COMPLEX_SUMMARY.weightedLpcd} weighted LPCD) and <strong className="text-white">{VILAASA_COMPLEX_SUMMARY.avgDailyLiters} L/day</strong> per unit.
+              Mean consumption across Towers A–D is <strong className="text-cyan-300">{VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD</strong> (weighted {VILAASA_COMPLEX_SUMMARY.weightedLpcd} LPCD) and <strong className="text-white">{VILAASA_COMPLEX_SUMMARY.avgDailyLiters} L/day</strong> per unit (30-day total ÷ 30).
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
             <div className="px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl shadow-xs">
               <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">Avg / Unit Daily</span>
-              <span className="text-sm font-extrabold text-cyan-400 font-mono whitespace-nowrap">{VILAASA_COMPLEX_SUMMARY.avgDailyLiters} L/d</span>
+              <span className="text-sm font-extrabold text-cyan-400 font-mono whitespace-nowrap">{VILAASA_COMPLEX_SUMMARY.avgDailyLiters} L/day</span>
             </div>
             <div className="px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl shadow-xs">
-              <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">Complex Daily Total</span>
-              <span className="text-sm font-extrabold text-white font-mono whitespace-nowrap">{VILAASA_COMPLEX_SUMMARY.totalDailyLiters.toLocaleString()} L/d</span>
+              <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">Building Daily Total</span>
+              <span className="text-sm font-extrabold text-white font-mono whitespace-nowrap">{VILAASA_COMPLEX_SUMMARY.totalDailyLiters.toLocaleString()} L/day</span>
             </div>
             <div className="px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl shadow-xs">
               <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">Mean Per-Capita</span>
               <span className="text-sm font-extrabold text-emerald-400 font-mono whitespace-nowrap">{VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD</span>
             </div>
             <div className="px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl shadow-xs">
-              <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">30-Day Society Total</span>
+              <span className="text-[10px] uppercase text-slate-400 font-semibold tracking-wide block whitespace-nowrap">30-Day Building Total</span>
               <span className="text-sm font-extrabold text-sky-400 font-mono whitespace-nowrap">{(VILAASA_COMPLEX_SUMMARY.totalMonthlyLiters / 1000).toFixed(1)} kL</span>
             </div>
           </div>
@@ -177,13 +179,13 @@ export const DashboardView: React.FC<Props> = ({
               onClick={() => handleZoneChange(AGGREGATE_FLAT_ID)}
               className="px-3 py-2 text-xs font-bold rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition shrink-0 self-start lg:self-center"
             >
-              Show Complex Average
+              Show Building Summary
             </button>
           )}
         </div>
       </div>
 
-      {/* Active Leak Alert Banner if active */}
+      {/* Possible Flow Anomaly Banner */}
       {activeLeaks.length > 0 && (
         <div className="p-4 bg-gradient-to-r from-rose-950/60 via-slate-900 to-rose-950/30 border border-rose-500/40 rounded-2xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -191,16 +193,16 @@ export const DashboardView: React.FC<Props> = ({
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-white">
-                  Active Continuous Night Leak Detected!
+                  Possible Continuous Water Flow Detected
                 </span>
-                <span className="px-1.5 py-0.2 text-[9px] uppercase font-bold rounded bg-rose-500 text-white">
-                  Critical
+                <span className="px-2 py-0.5 text-[10px] uppercase font-semibold rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                  Review Required
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
-                Estimated wastage: {activeLeaks[0]?.flow_rate_liters_per_hour * 24 || 320} Liters/day (~${((activeLeaks[0]?.flow_rate_liters_per_hour * 24 * 3.65) / 1000).toFixed(2)}/day).
+                Tower A 101 night meter telemetry (01:00–05:00) indicates ~{(activeLeaks[0]?.flow_rate_liters_per_hour || 14.2).toFixed(1)} L/h baseline flow (~{Math.round((activeLeaks[0]?.flow_rate_liters_per_hour || 14.2) * 24)} L/day · est. ₹{(((activeLeaks[0]?.flow_rate_liters_per_hour || 14.2) * 24 * 28) / 1000).toFixed(2)}/day). Verify cistern/shut-off valves before confirming leak.
               </p>
             </div>
           </div>
@@ -208,7 +210,7 @@ export const DashboardView: React.FC<Props> = ({
             onClick={() => onNavigate('anomalies')}
             className="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-rose-500 hover:bg-rose-400 text-white transition whitespace-nowrap"
           >
-            Inspect Alert
+            Review Evidence
           </button>
         </div>
       )}
@@ -234,18 +236,19 @@ export const DashboardView: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Card 2: AI Forecasting Accuracy */}
+        {/* Card 2: Model Performance */}
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm hover:border-sky-500/30 transition">
           <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
-            <span className="font-semibold uppercase tracking-wider">AI Forecast Accuracy</span>
+            <span className="font-semibold uppercase tracking-wider">Model Performance</span>
             <Award className="w-4 h-4 text-sky-400" />
           </div>
           <div className="text-2xl font-black text-cyan-400">
-            {VILAASA_MODEL_METRICS.r2_percentage}% <span className="text-xs font-semibold text-slate-400">R² Score</span>
+            {(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(4)}{' '}
+            <span className="text-xs font-semibold text-slate-400">Holdout R²</span>
           </div>
           <div className="text-[11px] text-emerald-400 font-semibold mt-2 flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>MAE: {VILAASA_MODEL_METRICS.mae_litres.toFixed(2)} L (±{VILAASA_MODEL_METRICS.mape_pct}% MAPE)</span>
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            <span>MAE: {VILAASA_MODEL_METRICS.mae_litres.toFixed(2)} L/day · MAPE: {VILAASA_MODEL_METRICS.mape_pct}%</span>
           </div>
         </div>
 
@@ -302,10 +305,10 @@ export const DashboardView: React.FC<Props> = ({
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-cyan-400" />
-                {formatTowerLabel(selectedZoneId)} Daily Consumption vs Form-1A Design Benchmark (86 LPCD)
+                {formatTowerLabel(selectedZoneId)} Daily Demand vs. Ridge Model Estimate
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Telemetry for Oct 01–30, 2026: Solid line is actual consumption, dashed green is Form-1A design limit ({selectedFlat.form1a_target_liters} L), purple is {VILAASA_MODEL_METRICS.algorithm} forecast.
+                Baseline-derived &amp; weather-simulated daily series (Oct 01–30, 2026) vs. Form-1A benchmark ({selectedFlat.form1a_target_liters} L/day) and {VILAASA_MODEL_METRICS.algorithm} fit.
               </p>
             </div>
 
@@ -396,15 +399,15 @@ export const DashboardView: React.FC<Props> = ({
           <div className="flex flex-wrap items-center justify-center gap-6 pt-2 border-t border-slate-800 text-xs">
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-cyan-400 inline-block" />
-              <span className="text-slate-300 font-medium">Actual Smart Meter Reading (L)</span>
+              <span className="text-slate-300 font-medium">Simulated / Baseline Demand (L)</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-0.5 border-t-2 border-dashed border-purple-400 inline-block" />
-              <span className="text-slate-300 font-medium">{VILAASA_MODEL_METRICS.algorithm} Prediction ({VILAASA_MODEL_METRICS.r2_percentage}% R²)</span>
+              <span className="text-slate-300 font-medium">{VILAASA_MODEL_METRICS.algorithm} Estimate (R² {(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(2)})</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-0.5 border-t-2 border-dashed border-emerald-400 inline-block" />
-              <span className="text-slate-300 font-medium">Form-1A Clearance Design Target ({selectedFlat.form1a_target_liters} L / 86 LPCD)</span>
+              <span className="text-slate-300 font-medium">Form-1A Design Benchmark ({selectedFlat.form1a_target_liters} L / 86 LPCD)</span>
             </div>
           </div>
         </div>
@@ -412,8 +415,8 @@ export const DashboardView: React.FC<Props> = ({
         {/* Action Shortcuts & Module Navigation */}
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm flex flex-col justify-between space-y-3">
           <div>
-            <h2 className="text-sm font-bold text-white mb-1">Platform Navigation</h2>
-            <p className="text-xs text-slate-400 mb-4">Quick access to intelligent analytics modules.</p>
+            <h2 className="text-sm font-bold text-white mb-1">Analytics &amp; Reports</h2>
+            <p className="text-xs text-slate-400 mb-4">Quick access to forecasting, consumption trends, and diagnostics.</p>
 
             <div className="space-y-2">
               <button
@@ -483,30 +486,30 @@ export const DashboardView: React.FC<Props> = ({
           </div>
 
           <div className="p-3 bg-slate-950 border border-slate-800/80 rounded-xl flex items-center justify-between text-xs text-slate-400">
-            <span>FastAPI Server Status</span>
-            <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Online (Port 8000)
+            <span>API &amp; Dataset Sync</span>
+            <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              Active · Oct 01–30, 2026 Audit
             </span>
           </div>
         </div>
 
       </div>
 
-      {/* Sub-Metered End-Use Breakdown (Migsun Vilaasa Flats) */}
+      {/* Estimated End-Use Breakdown (Migsun Vilaasa Flats) */}
       <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <PieChart className="w-4 h-4 text-cyan-400" />
-              {formatTowerLabel(selectedZoneId)} Sub-Metered End-Use Breakdown
+              {formatTowerLabel(selectedZoneId)} — Estimated End-Use Breakdown (7 Channels)
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              MoEFCC Form-1A empirical sub-metered water distribution across 7 household consumption channels.
+              Derived from resident survey consumption proportions; apartment ultrasonic meters measure total aggregate flow per unit.
             </p>
           </div>
           <span className="text-xs font-bold px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-cyan-400 self-start sm:self-auto">
-            Total: {selectedFlat.daily_liters.toLocaleString()} Litres / Day ({selectedFlat.lpcd} LPCD)
+            Total Avg: {selectedFlat.daily_liters.toLocaleString()} L/day ({selectedFlat.lpcd} LPCD)
           </span>
         </div>
 
@@ -559,10 +562,10 @@ export const DashboardView: React.FC<Props> = ({
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Users className="w-4 h-4 text-sky-400" />
-              {formatTowerLabel(selectedZoneId)} — Complete Daily &amp; 30-Day Activity Breakdown ({selectedFlat.family_type} · {selectedFlat.occupants} Occupants)
+              {formatTowerLabel(selectedZoneId)} — Consumption Methodology &amp; 30-Day Summary ({selectedFlat.family_type} · {selectedFlat.occupants} Occupants)
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Mean across all 120 units: {VILAASA_MODEL_METRICS.mean_lpcd} LPCD ({VILAASA_MODEL_METRICS.weighted_lpcd} weighted LPCD). {formatTowerLabel(selectedZoneId)} totals {selectedFlat.daily_liters} L/day ({selectedFlat.monthly_liters.toLocaleString()} L / 30d).
+              Calculations: Daily Avg = 30-Day Total ÷ 30 · LPCD = Daily Avg ÷ Occupants · Building Mean = {VILAASA_MODEL_METRICS.mean_lpcd} LPCD ({VILAASA_MODEL_METRICS.weighted_lpcd} weighted). Selected unit totals {selectedFlat.daily_liters} L/day ({selectedFlat.monthly_liters.toLocaleString()} L / 30 days).
             </p>
           </div>
         </div>

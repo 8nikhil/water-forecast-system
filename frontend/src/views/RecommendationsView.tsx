@@ -136,14 +136,14 @@ export const RecommendationsView: React.FC<Props> = () => {
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold text-white flex items-center gap-2">
               <Lightbulb className="w-5 h-5 text-amber-400" />
-              <span>AI Conservation & Efficiency Advisor</span>
+              <span>Water Conservation &amp; Efficiency Advisor</span>
             </h1>
             <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               {implementedCount} Actions Implemented
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Tailored activity-level water saving roadmap derived across 120 separate Migsun Vilaasa flats ({totalOccupants} residents · 86.4 LPCD mean).
+            Estimated household water-saving recommendations derived from 7-channel survey baselines across 120 units ({totalOccupants} residents · 86.4 LPCD mean).
           </p>
         </div>
 

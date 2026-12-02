@@ -237,10 +237,10 @@ export const WeatherImpactView: React.FC = () => {
           </p>
         </div>
 
-        {/* AI Regression Model */}
+        {/* Linear Climate Fit */}
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-            <span className="font-semibold uppercase tracking-wider">Linear Climate Fit</span>
+            <span className="font-semibold uppercase tracking-wider">OLS Temperature Fit</span>
             <Sparkles className="w-4 h-4 text-purple-400" />
           </div>
           <div className="text-xs font-mono font-bold text-purple-300 truncate mt-1">
@@ -386,9 +386,9 @@ export const WeatherImpactView: React.FC = () => {
         {/* Simulation Output Panel */}
         <div className="lg:col-span-2 p-6 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm flex flex-col justify-between space-y-6">
           <div>
-            <h2 className="text-base font-bold text-white mb-1">Simulated Climate Demand Forecast</h2>
+            <h2 className="text-base font-bold text-white mb-1">Simulated Climate Demand Scenario</h2>
             <p className="text-xs text-slate-400 mb-6">
-              Projected daily consumption under {tempChange > 0 ? `+${tempChange}` : tempChange}°C shift &amp; {rainfallScenario.replace('_', ' ')} conditions.
+              Scenario estimate applying observed weather slope (+1.1%/°C elasticity) across {tempChange > 0 ? `+${tempChange}` : tempChange}°C shift &amp; {rainfallScenario.replace('_', ' ')} conditions.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

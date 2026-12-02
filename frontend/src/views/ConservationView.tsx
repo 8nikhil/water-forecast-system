@@ -80,9 +80,9 @@ export const ConservationView: React.FC = () => {
         const isHigh = d.lpcd >= 98.0 || d.leak_flag === 1;
         return {
           date: d.date,
-          severity: isHigh ? 'critical' : 'high',
+          severity: isHigh ? 'review' : 'elevated',
           anomaly_type: d.lpcd > 95 ? 'over_target_surge' : 'weekend_peak_draw',
-          description: `${formatTowerLabel(selectedFlatId)} reached ${d.actual_liters} L (${d.lpcd} LPCD), exceeding the 86.0 LPCD Form-1A threshold by ${d.excess_liters} L.`,
+          description: `${formatTowerLabel(selectedFlatId)} reached ${d.actual_liters} L (${d.lpcd} LPCD), exceeding the 86.0 LPCD Form-1A benchmark by ${d.excess_liters} L (single-day reading).`,
           recommended_action: d.excess_liters > 20
             ? 'Inspect toilet flapper seals and restrict continuous shower flow via 3-star aerator check.'
             : 'Balance laundry cycles evenly across weekdays to eliminate weekend surge peaks.'
@@ -135,7 +135,7 @@ export const ConservationView: React.FC = () => {
         const diffDaily = +(f.daily_liters - f.form1a_target_liters).toFixed(1);
         const monthlyRecoverableL = Math.round(Math.max(diffDaily * 30, f.monthly_liters * 0.15));
         const monthlySavingsInr = Math.round(monthlyRecoverableL * 0.028);
-        const priority = f.lpcd >= 90 ? 'Critical' : f.lpcd > 86 ? 'High' : 'Compliant';
+        const priority = f.lpcd >= 92 ? 'Review' : f.lpcd > 86 ? 'Above Cap' : 'Within Target';
         return {
           ...f,
           diffDaily,
@@ -263,8 +263,8 @@ export const ConservationView: React.FC = () => {
             {kpis.anomalyCount}
           </div>
           <div className="text-[11px] text-slate-400 mt-2 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
-            <span>Days &gt; 92 LPCD across last {analysisDays} days</span>
+            <span className="w-2 h-2 rounded-full bg-rose-400" />
+            <span>Simulated days &gt; 92 LPCD across last {analysisDays} days</span>
           </div>
         </div>
 
@@ -396,12 +396,12 @@ export const ConservationView: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <span
                         className={`px-2 py-0.5 text-[9px] uppercase font-bold rounded ${
-                          a.severity === 'critical'
+                          a.severity === 'review'
                             ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
                             : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                         }`}
                       >
-                        {a.severity}
+                        {a.severity === 'review' ? 'Review Flow' : 'Elevated Usage'}
                       </span>
                       <span className="text-xs font-bold text-white capitalize">
                         {a.anomaly_type.replace(/_/g, ' ')}
@@ -569,9 +569,9 @@ export const ConservationView: React.FC = () => {
                   <td className="py-3 px-4 text-right">
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        item.priority === 'Critical'
+                        item.priority === 'Review'
                           ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                          : item.priority === 'High'
+                          : item.priority === 'Above Cap'
                           ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                           : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                       }`}

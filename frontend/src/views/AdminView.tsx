@@ -285,35 +285,35 @@ export const AdminView: React.FC = () => {
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
             <span className="font-semibold uppercase tracking-wider">Fleet Connectivity</span>
-            <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
+            <Radio className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-emerald-400 font-mono">
               {overview?.fleet_connectivity_pct || 100}%
             </span>
             <span className="text-xs text-slate-400">
-              ({overview?.online_smart_meters || 3}/{overview?.total_smart_meters || 3} Online)
+              ({overview?.online_smart_meters || 120}/{overview?.total_smart_meters || 120} Seeded Units)
             </span>
           </div>
           <p className="text-[11px] text-slate-400 mt-2">
-            LoRaWAN AMI Smart Meters
+            Ultrasonic Smart Meters (DB Inventory)
           </p>
         </div>
 
         {/* Active Leak Wastage */}
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-            <span className="font-semibold uppercase tracking-wider">Fleet Leak Wastage</span>
+            <span className="font-semibold uppercase tracking-wider">Flagged Night Flow</span>
             <AlertTriangle className="w-4 h-4 text-rose-400" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-rose-400 font-mono">
-              {overview?.fleet_daily_wasted_liters.toLocaleString() || '340'} L
+              {overview?.fleet_daily_wasted_liters.toLocaleString() || '341'} L
             </span>
-            <span className="text-xs text-slate-400">/ day</span>
+            <span className="text-xs text-slate-400">/ day (est.)</span>
           </div>
           <p className="text-[11px] text-rose-400/90 mt-2 font-mono">
-            -${overview?.fleet_daily_wasted_cost_usd.toFixed(2) || '1.24'}/day active loss
+            ~₹{(((overview?.fleet_daily_wasted_liters || 341) * 28) / 1000).toFixed(2)}/day at ₹28/kL
           </p>
         </div>
 

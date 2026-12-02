@@ -91,8 +91,8 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
           
           {/* Friendly pill badge with the user's core theme */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-50/90 border border-cyan-200/90 text-cyan-900 text-xs font-semibold mb-5 shadow-xs">
-            <span className="flex h-2 w-2 rounded-full bg-cyan-600 animate-pulse" />
-            <span>Efficient water resource management requires accurate forecasting</span>
+            <span className="flex h-2 w-2 rounded-full bg-cyan-600" />
+            <span>Residential Water Analytics &amp; Forecasting · Migsun Vilaasa (120 Units)</span>
           </div>
 
           {/* Heading matching screenshot: "Make Every Drop Count." */}
@@ -107,7 +107,7 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
 
           {/* High-contrast readable description paragraph */}
           <p className="text-sm sm:text-base text-slate-700 max-w-2xl leading-relaxed mt-4 mb-7 font-medium">
-            AquaPulse helps municipal water authorities and agricultural managers forecast water demand, detect hidden leaks within hours, and stop water loss before it happens.
+            AquaPulse helps residential housing societies and facility managers monitor unit-level water consumption, model demand using Ridge Regression, and flag abnormal flow patterns early.
           </p>
 
           {/* Three buttons matching screenshot */}
@@ -125,7 +125,7 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
               className="px-6 py-3 rounded-xl text-sm font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-sm transition flex items-center gap-2"
             >
               <TrendingUp className="w-4 h-4 text-cyan-600" />
-              <span>Try AI Demand Forecasting</span>
+              <span>Open Demand Forecasting</span>
             </button>
 
             <button
@@ -141,9 +141,9 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
           <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
             {/* Card 1 */}
             <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-sm transition">
-              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">{VILAASA_MODEL_METRICS.r2_percentage}%</p>
-              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Forecast accuracy</h4>
-              <p className="text-xs text-slate-500 mt-0.5">Migsun Vilaasa holdout (±{VILAASA_MODEL_METRICS.mae_litres}L MAE)</p>
+              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">{(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(4)}</p>
+              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Holdout R² Score</h4>
+              <p className="text-xs text-slate-500 mt-0.5">Ridge Regression (±{VILAASA_MODEL_METRICS.mae_litres} L/day MAE)</p>
             </div>
 
             {/* Card 2 */}
@@ -163,8 +163,8 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
             {/* Card 4 */}
             <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-sm transition">
               <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">&lt;60 ms</p>
-              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Inference latency</h4>
-              <p className="text-xs text-slate-500 mt-0.5">Real-time forecasts</p>
+              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Model Inference</h4>
+              <p className="text-xs text-slate-500 mt-0.5">Fast Ridge predictions</p>
             </div>
           </div>
 
@@ -568,10 +568,10 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
               <span>Technology & Architecture</span>
             </div>
             <h2 className="text-3xl font-bold text-slate-900 mb-3">
-              How AquaPulse Works — Complex AI Made Simple
+              How AquaPulse Works — From Readings to Decisions
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
-              We turn noisy sensory streams and erratic weather into crisp, actionable decisions in three human-understandable steps.
+              Translating residential water data and local weather patterns into practical daily insights in three structured steps.
             </p>
           </div>
 
@@ -605,13 +605,13 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
                 </div>
               </div>
               <h3 className="text-base font-bold text-slate-900">
-                2. AI Analyzes & Predicts
+                2. Model &amp; Benchmark Demand
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Our {VILAASA_MODEL_METRICS.algorithm} champion and machine learning ensemble evaluate autoregressive lag patterns, rolling 7-day moving averages, Nuclear/Joint household occupancy, and climatic conditions to forecast water consumption with {VILAASA_MODEL_METRICS.r2_percentage}% R² precision.
+                The {VILAASA_MODEL_METRICS.algorithm} pipeline evaluates trailing 1–7 day consumption lags, Nuclear/Joint household occupancy, and temperature trends across the October evaluation window (Holdout R² {(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(4)}).
               </p>
               <div className="pt-2 border-t border-slate-100 text-[11px] text-blue-600 font-semibold">
-                Holds a verifiable {VILAASA_MODEL_METRICS.mae_litres.toFixed(2)} L/day MAE error bound.
+                Evaluated MAE: {VILAASA_MODEL_METRICS.mae_litres.toFixed(2)} L/day · MAPE: {VILAASA_MODEL_METRICS.mape_pct}%
               </div>
             </div>
 
@@ -705,19 +705,19 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
 
         </div>
 
-        {/* Real Case Testimonial Cards */}
+        {/* Residential Deployment Scope Summary */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
             <div className="flex items-center gap-2 mb-3">
               <div className="p-1.5 rounded-lg bg-sky-100 text-sky-700">
                 <Building2 className="w-4 h-4" />
               </div>
-              <span className="text-xs font-bold text-slate-900">Municipal Water Authority Application</span>
+              <span className="text-xs font-bold text-slate-900">Migsun Vilaasa Apartment Complex Scope</span>
             </div>
-            <p className="text-xs text-slate-600 italic mb-4 leading-relaxed">
-              "By combining {VILAASA_MODEL_METRICS.r2_percentage}% accurate forecasting with night pressure moderation, we stabilized distribution in low-pressure zones and prevented wasteful consumption surges."
+            <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+              Covers 120 separate residential units across Towers A–D (600 occupants, Oct 01–30, 2026 baseline) averaging 86.40 LPCD against the 86.0 LPCD MoEFCC Form-1A standard.
             </p>
-            <span className="text-[11px] font-semibold text-slate-500 block">— Chief Distribution Engineer, Indian Municipal Water Board</span>
+            <span className="text-[11px] font-semibold text-slate-500 block">Sector ETA-2, Greater Noida · Towers A–D</span>
           </div>
 
           <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
@@ -725,12 +725,12 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
               <div className="p-1.5 rounded-lg bg-emerald-100 text-emerald-700">
                 <Sprout className="w-4 h-4" />
               </div>
-              <span className="text-xs font-bold text-slate-900">Agricultural & Park Irrigation</span>
+              <span className="text-xs font-bold text-slate-900">Data Transparency &amp; Telemetry Notice</span>
             </div>
-            <p className="text-xs text-slate-600 italic mb-4 leading-relaxed">
-              "Automating rain delays stopped our horticultural sprinklers from firing during monsoon storms. That alone saved 18% of our annual water budget."
+            <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+              Unit totals and 7-channel breakdowns are grounded in resident audit datasets; daily hourly shapes and weather scenario runs use calibrated simulation where live ultrasonic streams are offline.
             </p>
-            <span className="text-[11px] font-semibold text-slate-500 block">— Urban Horticulture & Agricultural Superintendent</span>
+            <span className="text-[11px] font-semibold text-slate-500 block">Baseline Dataset + Simulated Daily Streams</span>
           </div>
         </div>
       </section>
@@ -958,10 +958,10 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
                 <span>8 Min Read</span>
               </div>
               <h3 className="text-base font-bold text-slate-900 mb-2 leading-snug">
-                Machine Learning vs. Traditional ARIMA: {VILAASA_MODEL_METRICS.r2_percentage}% Accuracy Benchmark
+                Ridge Regression Benchmark (Holdout R² {(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(4)})
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                Deep dive into our 5-model benchmark across all 120 separate Migsun Vilaasa flats (600 residents). Why {VILAASA_MODEL_METRICS.algorithm} and ensemble regressors deliver {VILAASA_MODEL_METRICS.r2_percentage}% precision on residential telemetry.
+                Evaluation across 120 separate Migsun Vilaasa units (600 residents) comparing 5 regression models by MAE (±{VILAASA_MODEL_METRICS.mae_litres} L/day), RMSE ({VILAASA_MODEL_METRICS.rmse_litres} L), and MAPE ({VILAASA_MODEL_METRICS.mape_pct}%).
               </p>
             </div>
             <button
@@ -1013,20 +1013,20 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
               Ready to Make Every Drop Count?
             </h2>
             <p className="text-sm sm:text-base text-blue-50 leading-relaxed">
-              Join forward-thinking municipal water authorities and irrigation managers using predictive AI to protect water supplies and build climate resilience.
+              Inspect live tower consumption averages, run Ridge demand scenarios, and audit building conservation targets across Migsun Vilaasa.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={() => onExploreApp('resident')}
                 className="w-full sm:w-auto px-7 py-3 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-sm shadow-sm transition"
               >
-                Launch Live Dashboard Now
+                Open Live Monitoring
               </button>
               <button
                 onClick={() => navigateTo('forecasting')}
                 className="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-700/60 hover:bg-blue-700/90 text-white font-semibold text-sm border border-blue-400/40 transition"
               >
-                Test 30-Day City Forecast
+                Run 30-Day Demand Forecast
               </button>
             </div>
           </div>

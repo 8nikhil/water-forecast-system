@@ -14,6 +14,9 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  LineChart,
+  Line,
+  Legend,
   XAxis,
   YAxis,
   Tooltip,
@@ -24,6 +27,7 @@ import {
   VILAASA_MODEL_METRICS,
   VILAASA_MODEL_BENCHMARKS,
   VILAASA_TOP_FEATURES,
+  VILAASA_AGGREGATE_TIMESERIES,
   formatTowerLabel
 } from '../data/migsunVilaasaData';
 
@@ -53,14 +57,14 @@ export const ModelMetricsView: React.FC = () => {
               <Cpu className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-white flex items-center gap-2">
-                Machine Learning Model Diagnostics & Performance Audit
+              <h1 className="text-xl font-bold text-white flex flex-wrap items-center gap-2">
+                Ridge Regression Model Diagnostics &amp; Evaluation Audit
                 <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Champion: {VILAASA_MODEL_METRICS.algorithm}
+                  Selected Model: {VILAASA_MODEL_METRICS.algorithm} (L2 Regularized)
                 </span>
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Trained & chronologically audited on {VILAASA_MODEL_METRICS.total_residents} residents across {VILAASA_MODEL_METRICS.total_flats} Migsun Vilaasa flats ({VILAASA_MODEL_METRICS.training_samples} train / {VILAASA_MODEL_METRICS.test_samples} unseen holdout records).
+                Chronologically evaluated across {VILAASA_MODEL_METRICS.total_flats} Migsun Vilaasa units ({VILAASA_MODEL_METRICS.total_residents} residents): Train ({VILAASA_MODEL_METRICS.train_date_range}, {VILAASA_MODEL_METRICS.training_samples} rows) vs. Unseen Test ({VILAASA_MODEL_METRICS.test_date_range}, {VILAASA_MODEL_METRICS.test_samples} rows).
               </p>
             </div>
           </div>
@@ -74,18 +78,18 @@ export const ModelMetricsView: React.FC = () => {
       {/* KPI 4-Card Performance Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
-        {/* R2 Score */}
+        {/* R2 Score (Variance Explained, NOT accuracy) */}
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm hover:border-cyan-500/30 transition">
           <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
-            <span className="font-semibold uppercase tracking-wider">Holdout Test R² Score</span>
+            <span className="font-semibold uppercase tracking-wider">Holdout R² (Variance Explained)</span>
             <Award className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="text-3xl font-extrabold text-white">
-            {VILAASA_MODEL_METRICS.r2_percentage.toFixed(2)}%
+            {(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(4)}
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold mt-2">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Train R²: {VILAASA_MODEL_METRICS.train_r2_percentage}% (Gap: {VILAASA_MODEL_METRICS.r2_gap_pct}%)</span>
+            <span>Train R²: {(VILAASA_MODEL_METRICS.train_r2_percentage / 100).toFixed(4)} (Δ {VILAASA_MODEL_METRICS.r2_gap_pct}%)</span>
           </div>
         </div>
 
@@ -130,7 +134,7 @@ export const ModelMetricsView: React.FC = () => {
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold mt-2">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>97.82% Relative Volume Fidelity</span>
+            <span>Avg % error across unseen holdout days ({(100 - VILAASA_MODEL_METRICS.mape_pct).toFixed(2)}% complement)</span>
           </div>
         </div>
       </div>
@@ -213,13 +217,13 @@ export const ModelMetricsView: React.FC = () => {
 
               <div className="p-3 bg-slate-950/70 border border-slate-800/80 rounded-xl">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-300 font-medium">Shapiro-Wilk Residual Normality</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">
-                    PASSED (p={VILAASA_MODEL_METRICS.shapiro_wilk_p})
+                  <span className="text-slate-300 font-medium">Shapiro-Wilk Residual Distribution</span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400">
+                    Non-Normal (p &lt; 0.001)
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  p &gt; 0.05 confirms unbiased Gaussian white-noise residuals.
+                  Weekend laundry surges add mild tail skew across N={VILAASA_MODEL_METRICS.test_samples} holdout rows; mean error stays centered near -1.36 L/day.
                 </p>
               </div>
 
@@ -252,6 +256,78 @@ export const ModelMetricsView: React.FC = () => {
           <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
             <span>Durbin-Watson Stat: {VILAASA_MODEL_METRICS.durbin_watson}</span>
             <span className="text-emerald-400 font-semibold">No Serial Correlation</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Actual vs. Predicted Comparison & Model Methodology / Limitations */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-cyan-400" />
+                Actual vs. Ridge Predicted Daily Consumption (120-Unit Mean)
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Compares baseline-derived daily series vs. L2 Ridge Regression predictions (Train: {VILAASA_MODEL_METRICS.train_date_range} · Test Holdout: {VILAASA_MODEL_METRICS.test_date_range}).
+              </p>
+            </div>
+          </div>
+
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={VILAASA_AGGREGATE_TIMESERIES} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <XAxis dataKey="short_date" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                <YAxis domain={['auto', 'auto']} unit=" L" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    borderColor: '#334155',
+                    borderRadius: '0.75rem',
+                    color: '#f8fafc',
+                    fontSize: '12px'
+                  }}
+                  formatter={(val: any, name: any) => [`${val} L/day`, name]}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Line
+                  type="monotone"
+                  dataKey="actual_liters"
+                  name="Observed / Baseline Avg (L/day)"
+                  stroke="#06b6d4"
+                  strokeWidth={2.5}
+                  dot={{ r: 2 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="predicted_liters"
+                  name="Ridge Model Prediction (L/day)"
+                  stroke="#a78bfa"
+                  strokeWidth={2}
+                  strokeDasharray="4 4"
+                  dot={false}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* How Ridge Regression Works & Limitations */}
+        <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm space-y-3 text-xs">
+          <h2 className="text-sm font-bold text-white flex items-center gap-2">
+            <Cpu className="w-4 h-4 text-sky-400" />
+            Ridge Model Methodology &amp; Limitations
+          </h2>
+          <p className="text-slate-300 leading-relaxed">
+            <strong>Why Ridge Regression:</strong> L2 regularization stabilizes weights across 141 correlated features (unit fixed effects, occupant counts, 7-day rolling lags, weekend indicators, and weather), outperforming tree ensembles on steady linear household trends (MAE 11.03 L vs. 12.21 L Random Forest).
+          </p>
+          <div className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl space-y-1.5 text-[11px] text-slate-400">
+            <p className="font-semibold text-amber-400">Known Scope Limitations:</p>
+            <p>• Trained solely on Oct 01–30, 2026 data (30 days); does not capture peak May heatwaves or winter seasonal shifts.</p>
+            <p>• Relies on trailing 1–7 day lags and baseline survey ratios where physical sub-meters are absent.</p>
+            <p>• R² (0.9804) reflects variance explained across different unit sizes; evaluate unit accuracy via MAE (±11.03 L/day) and MAPE (2.76%).</p>
           </div>
         </div>
       </div>

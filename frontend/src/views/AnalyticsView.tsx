@@ -57,6 +57,7 @@ interface Props {
 export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => {
   const [activeTab, setActiveTab] = useState<'flat' | 'enduse'>('flat');
   const [selectedFlatId, setSelectedFlatId] = useState<string>(AGGREGATE_FLAT_ID);
+  const [selectedTowerTab, setSelectedTowerTab] = useState<'A' | 'B' | 'C' | 'D'>('A');
   const [horizonDays, setHorizonDays] = useState<number>(30);
 
   // Current Flat object (or Complex Aggregate Average)
@@ -119,8 +120,8 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
     }));
   }, [currentFlat]);
 
-  // Comparison data for the selected flat's Tower (30 units in Tower A/B/C/D for readable bar chart)
-  const selectedTower = selectedFlatId === AGGREGATE_FLAT_ID ? 'A' : (selectedFlatId.split('-')[0] || 'A');
+  // Comparison data for the selected Tower (30 units per Tower A/B/C/D)
+  const selectedTower = selectedFlatId === AGGREGATE_FLAT_ID ? selectedTowerTab : ((selectedFlatId.split('-')[0] as 'A' | 'B' | 'C' | 'D') || 'A');
   const allFlatsComparisonData = useMemo(() => {
     return VILAASA_FLATS_LIST
       .filter((f) => f.flat_id.startsWith(`${selectedTower}-`))
@@ -167,14 +168,14 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold text-white flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-cyan-400" />
-              <span>Historical Consumption & Trend Analytics</span>
+              <span>Historical Consumption &amp; Trend Analytics</span>
             </h1>
             <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              Migsun Vilaasa Smart Telemetry
+              Oct 01–30, 2026 Dataset
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Empirical smart meter telemetry across {VILAASA_MODEL_METRICS.total_flats} separate flats ({VILAASA_MODEL_METRICS.total_residents} residents · {VILAASA_MODEL_METRICS.mean_lpcd} LPCD avg), Form-1A clearance benchmarks, and sub-metered end-use distribution.
+            Daily demand trends across {VILAASA_MODEL_METRICS.total_flats} separate units ({VILAASA_MODEL_METRICS.total_residents} residents · {VILAASA_MODEL_METRICS.mean_lpcd} LPCD avg). Daily curves combine resident baselines with weather-adjusted simulation.
           </p>
         </div>
 
@@ -207,7 +208,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                 activeTab === 'flat' ? 'bg-cyan-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
               }`}
             >
-              Smart Meter Telemetry
+              Daily Trends
             </button>
             <button
               onClick={() => setActiveTab('enduse')}
@@ -215,7 +216,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                 activeTab === 'enduse' ? 'bg-cyan-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
               }`}
             >
-              End-Use & Diurnal Profile
+              End-Use &amp; Diurnal Profile
             </button>
           </div>
 
@@ -301,14 +302,14 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                 <h2 className="text-sm font-bold text-white flex items-center gap-2">
                   <Layers className="w-4 h-4 text-cyan-400" />
                   <span>
-                    Daily Water Demand & AI Model Telemetry (Last {horizonDays} Days) —{' '}
+                    Daily Demand vs. Ridge Model Estimate (Last {horizonDays} Days) —{' '}
                     <span className="text-cyan-400">
                       {formatTowerLabel(selectedFlatId)}
                     </span>
                   </span>
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Actual smart meter telemetry compared with trained {VILAASA_MODEL_METRICS.algorithm} ({VILAASA_MODEL_METRICS.r2_percentage}% R²) predictions and Form-1A statutory cap ({currentFlat.form1a_target_liters} L/day).
+                  Daily simulated demand compared against {VILAASA_MODEL_METRICS.algorithm} fit (Holdout R² {(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(4)} · MAE {VILAASA_MODEL_METRICS.mae_litres} L/day) and Form-1A benchmark ({currentFlat.form1a_target_liters} L/day).
                 </p>
               </div>
 
@@ -423,12 +424,30 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
 
             {/* Right: Comparative Demand Across Selected Tower Flats */}
             <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm">
-              <h2 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
-                <Building2 className="w-4 h-4 text-sky-400" />
-                <span>Tower {selectedTower} Comparative Daily Demand (30 Flats in Tower {selectedTower})</span>
-              </h2>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-sky-400" />
+                  <span>Tower {selectedTower} Daily Demand (30 Units)</span>
+                </h2>
+                {selectedFlatId === AGGREGATE_FLAT_ID && (
+                  <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+                    {(['A', 'B', 'C', 'D'] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setSelectedTowerTab(t)}
+                        className={`px-2 py-0.5 rounded font-semibold transition ${
+                          selectedTower === t ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        Tower {t}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <p className="text-xs text-slate-400 mb-3">
-                Showing all 30 units in Tower {selectedTower} out of 120 units ({formatTowerLabel(selectedFlatId)} highlighted in cyan).
+                Showing all 30 units in Tower {selectedTower} (click any bar to inspect that unit; highlighted unit shown in cyan).
               </p>
               <div className="h-64 w-full overflow-y-auto pr-1">
                 <div style={{ height: 680 }}>
@@ -461,7 +480,14 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                           formatTowerLabel(item.payload.flat_id)
                         ]}
                       />
-                      <Bar dataKey="daily_liters" radius={[0, 4, 4, 0]}>
+                      <Bar
+                        dataKey="daily_liters"
+                        radius={[0, 4, 4, 0]}
+                        className="cursor-pointer"
+                        onClick={(entry: any) => {
+                          if (entry?.flat_id) setSelectedFlatId(entry.flat_id);
+                        }}
+                      >
                         {allFlatsComparisonData.map((entry, index) => (
                           <Cell
                             key={`cell-${index}`}
@@ -492,10 +518,10 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
               <div>
                 <h2 className="text-sm font-bold text-white flex items-center gap-2">
                   <Clock className="w-4 h-4 text-cyan-400" />
-                  <span>24-Hour Diurnal Household Usage Curve</span>
+                  <span>Estimated 24-Hour Diurnal Curve (Synthetic Profile)</span>
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Hourly draw pattern showing morning peak (7:00-9:00 AM) and evening peak (7:00-9:00 PM).
+                  Typical residential hourly distribution scaled to unit daily total (morning 7–9 AM &amp; evening 7–9 PM peaks; not physical hourly AMI stream).
                 </p>
               </div>
             </div>
@@ -525,10 +551,10 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
           <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm">
             <h2 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
               <PieIcon className="w-4 h-4 text-purple-400" />
-              <span>Sub-Metered End-Use Attribution (7 Household Channels)</span>
+              <span>Estimated End-Use Attribution (7 Channels)</span>
             </h2>
             <p className="text-xs text-slate-400 mb-3">
-              Breakdown based on empirical audit data for {formatTowerLabel(selectedFlatId)}.
+              Survey-calibrated activity share breakdown for {formatTowerLabel(selectedFlatId)} (unit meters measure total consumption only).
             </p>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">

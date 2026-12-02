@@ -215,7 +215,7 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
         <div>
           <h3 className="text-sm font-bold text-white print:text-black uppercase tracking-wider mb-3 flex items-center gap-2">
             <Layers className="w-4 h-4 text-cyan-400" />
-            <span>End-Use Activity Attribution Table (7 Measured Channels)</span>
+            <span>Baseline Activity Breakdown (7 Estimated Channels · Oct 01–30, 2026)</span>
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border border-slate-800 print:border-slate-200 rounded-xl overflow-hidden">

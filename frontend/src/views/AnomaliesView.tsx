@@ -38,7 +38,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
   const [savingThresholds, setSavingThresholds] = useState<boolean>(false);
   const [thresholdSaved, setThresholdSaved] = useState<boolean>(false);
 
-  // Build real flat-level anomalies across all 20 flats from VILAASA_FLAT_TIMESERIES
+  // Build unit-level anomalies across all 120 flats (filter unit BEFORE slicing so every unit works)
   const flatAnomalies = useMemo(() => {
     const events: Array<{
       uid: string;
@@ -46,10 +46,11 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
       family_type: string;
       occupants: number;
       date: string;
-      severity: 'critical' | 'high' | 'medium';
-      anomaly_type: string;
+      severity: 'confirmed' | 'possible_leak' | 'high_usage';
+      confidence: 'High (Night Baseline)' | 'Moderate (Sustained Exceedance)' | 'Low (Single-Day Peak)';
+      classification: string;
       description: string;
-      root_cause: string;
+      evidence: string;
       recommended_action: string;
       flow_rate_lph: number;
       wasted_liters: number;
@@ -57,43 +58,51 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
       status: string;
     }> = [];
 
-    VILAASA_FLATS_LIST.forEach((flat) => {
+    const targetFlats = selectedFlatFilter === AGGREGATE_FLAT_ID
+      ? VILAASA_FLATS_LIST
+      : VILAASA_FLATS_LIST.filter((f) => f.flat_id === selectedFlatFilter);
+
+    targetFlats.forEach((flat) => {
       const ts = VILAASA_FLAT_TIMESERIES[flat.flat_id] || [];
       ts.forEach((pt) => {
         if (pt.leak_flag === 1 || pt.lpcd > budgetLpcd * 1.12) {
           const excessL = Math.max(12, +(pt.actual_liters - flat.form1a_target_liters).toFixed(1));
           const uid = `${flat.flat_id}-${pt.date}`;
-          const isCritical = pt.lpcd >= 100.0 || pt.leak_flag === 1;
+          const isHighPeak = pt.lpcd >= 103.0 || pt.leak_flag === 1;
+          const userStatus = localStatuses[uid];
+          const severity: 'confirmed' | 'possible_leak' | 'high_usage' =
+            userStatus === 'confirmed' ? 'confirmed' : isHighPeak ? 'possible_leak' : 'high_usage';
           events.push({
             uid,
             flat_id: flat.flat_id,
             family_type: flat.family_type,
             occupants: flat.occupants,
             date: pt.date,
-            severity: isCritical ? 'critical' : 'high',
-            anomaly_type: isCritical ? 'excess_lpcd_surge' : 'weekend_peak_draw',
-            description: `${formatTowerLabel(flat.flat_id)} (${flat.family_type} · ${flat.occupants} Occ) recorded ${pt.actual_liters} L (${pt.lpcd} LPCD) on ${pt.short_date} (${pt.notes})`,
-            root_cause: pt.leak_flag === 1
-              ? 'Continuous high draw (>103 LPCD) suggesting unclosed valve, cistern flapper trickle, or peak guest load.'
-              : `Daily draw exceeded 86.0 LPCD Form-1A threshold by ${excessL} L/day.`,
-            recommended_action: 'Check toilet cistern seal & shower aerator; verify 01:00–05:00 night meter dial.',
+            severity,
+            confidence: userStatus === 'confirmed'
+              ? 'High (Night Baseline)'
+              : isHighPeak ? 'Moderate (Sustained Exceedance)' : 'Low (Single-Day Peak)',
+            classification: userStatus === 'confirmed'
+              ? 'Confirmed Leak'
+              : isHighPeak ? 'Possible Continuous Flow' : 'High Daily Draw (>12% Target)',
+            description: `${formatTowerLabel(flat.flat_id)} (${flat.family_type} · ${flat.occupants} occ.) recorded ${pt.actual_liters} L (${pt.lpcd} LPCD) on ${pt.short_date}`,
+            evidence: `Measured ${pt.actual_liters} L vs. Form-1A benchmark ${flat.form1a_target_liters} L/day (+${excessL} L excess · Flag: ${pt.notes}). Night-dial verification needed to confirm leak.`,
+            recommended_action: 'Inspect toilet cistern seal & shower aerator; verify static meter dial during 01:00–05:00.',
             flow_rate_lph: +(excessL / 12.0).toFixed(1),
             wasted_liters: excessL,
             estimated_cost_inr: +(excessL * 0.028).toFixed(2),
-            status: localStatuses[uid] || 'active'
+            status: userStatus || 'active'
           });
         }
       });
     });
 
-    // Sort newest dates first
     return events.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40);
-  }, [budgetLpcd, localStatuses]);
+  }, [budgetLpcd, localStatuses, selectedFlatFilter]);
 
   const filtered = flatAnomalies.filter((a) => {
-    if (selectedFlatFilter !== AGGREGATE_FLAT_ID && a.flat_id !== selectedFlatFilter) return false;
     if (filter === 'all') return true;
-    if (filter === 'active') return a.status === 'active' || a.status === 'investigating';
+    if (filter === 'active') return a.status === 'active' || a.status === 'investigating' || a.status === 'confirmed';
     return a.status === filter;
   });
 
@@ -142,8 +151,8 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
     }
   };
 
-  const activeCount = flatAnomalies.filter((a) => a.status === 'active' || a.status === 'investigating').length;
-  const totalExcessLiters = Math.round(flatAnomalies.reduce((acc, a) => acc + (a.status === 'active' ? a.wasted_liters : 0), 0));
+  const activeCount = flatAnomalies.filter((a) => a.status === 'active' || a.status === 'investigating' || a.status === 'confirmed').length;
+  const totalExcessLiters = Math.round(flatAnomalies.reduce((acc, a) => acc + ((a.status === 'active' || a.status === 'investigating' || a.status === 'confirmed') ? a.wasted_liters : 0), 0));
 
   return (
     <div className="space-y-6">
@@ -274,14 +283,15 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
           </div>
         ) : (
           filtered.map((anomaly) => {
-            const isCritical = anomaly.severity === 'critical';
-            const isActive = anomaly.status === 'active' || anomaly.status === 'investigating';
+            const isConfirmed = anomaly.severity === 'confirmed';
+            const isPossibleLeak = anomaly.severity === 'possible_leak';
+            const isActive = anomaly.status === 'active' || anomaly.status === 'investigating' || anomaly.status === 'confirmed';
             return (
               <div
                 key={anomaly.uid}
                 className={`p-6 bg-slate-900 border rounded-2xl transition shadow-md ${
                   isActive
-                    ? isCritical
+                    ? isConfirmed
                       ? 'border-rose-500/60 bg-gradient-to-r from-rose-950/20 via-slate-900 to-slate-900'
                       : 'border-amber-500/50'
                     : 'border-slate-800 opacity-80'
@@ -293,30 +303,32 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`px-2.5 py-0.5 text-[10px] font-extrabold uppercase rounded-full ${
-                          isCritical
+                          isConfirmed
                             ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                            : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                            : isPossibleLeak
+                              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                              : 'bg-sky-500/20 text-sky-400 border border-sky-500/30'
                         }`}
                       >
-                        {anomaly.severity} Severity
+                        {anomaly.classification}
                       </span>
 
                       <span className="px-2 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-950 rounded border border-slate-800">
-                        {formatTowerLabel(anomaly.flat_id)} · {anomaly.anomaly_type.replace(/_/g, ' ')}
+                        {formatTowerLabel(anomaly.flat_id)} · Confidence: {anomaly.confidence}
                       </span>
 
-                      <span className="text-xs text-slate-400">Date: {anomaly.date}</span>
+                      <span className="text-xs text-slate-400">Detected: {anomaly.date}</span>
                     </div>
 
                     <h3 className="text-base font-bold text-white">{anomaly.description}</h3>
                     <p className="text-xs text-slate-300">
-                      <strong className="text-slate-400">Suspected Cause:</strong> {anomaly.root_cause}
+                      <strong className="text-slate-400">Supporting Evidence:</strong> {anomaly.evidence}
                     </p>
 
                     <div className="p-3 bg-slate-950/80 rounded-xl border border-slate-800 text-xs text-cyan-300 flex items-start gap-2">
                       <Wrench className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                       <div>
-                        <strong className="text-white block mb-0.5">Recommended Remediation:</strong>
+                        <strong className="text-white block mb-0.5">Inspection Checklist:</strong>
                         <span>{anomaly.recommended_action}</span>
                       </div>
                     </div>
@@ -341,17 +353,25 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
                     <div className="flex flex-wrap items-center gap-2 w-full justify-end">
                       {isActive ? (
                         <>
-                          {anomaly.status !== 'investigating' && (
+                          {anomaly.status !== 'investigating' && anomaly.status !== 'confirmed' && (
                             <button
                               onClick={() => handleUpdateStatus(anomaly.uid, 'investigating')}
                               className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition"
                             >
-                              Investigate
+                              Inspect Unit
+                            </button>
+                          )}
+                          {anomaly.status !== 'confirmed' && (
+                            <button
+                              onClick={() => handleUpdateStatus(anomaly.uid, 'confirmed')}
+                              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition"
+                            >
+                              Confirm Leak
                             </button>
                           )}
                           <button
                             onClick={() => handleUpdateStatus(anomaly.uid, 'resolved')}
-                            className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/30 transition flex items-center gap-1"
+                            className="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition flex items-center gap-1"
                           >
                             <Check className="w-3.5 h-3.5" />
                             <span>Mark Resolved</span>
@@ -359,7 +379,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
                           <button
                             onClick={() => handleUpdateStatus(anomaly.uid, 'dismissed')}
                             className="p-1.5 text-slate-500 hover:text-slate-300 rounded-lg hover:bg-slate-800 transition"
-                            title="Dismiss Alert"
+                            title="Dismiss Anomaly"
                           >
                             <X className="w-4 h-4" />
                           </button>

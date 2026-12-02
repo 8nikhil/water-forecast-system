@@ -19,7 +19,7 @@ export const ProvenanceBadge: React.FC<Props> = ({ provenance, size = 'sm', show
           size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-sm'
         }`}
       >
-        <Radio className={size === 'sm' ? 'w-3 h-3 text-blue-400 animate-pulse' : 'w-4 h-4 text-blue-400'} />
+        <Radio className={size === 'sm' ? 'w-3 h-3 text-blue-400' : 'w-4 h-4 text-blue-400'} />
         {showLabel && <span>Measured (Smart Meter)</span>}
       </span>
     );
@@ -56,7 +56,7 @@ export const ProvenanceBadge: React.FC<Props> = ({ provenance, size = 'sm', show
   // predicted
   return (
     <span
-      title="Predicted Data: Forecast produced by trained Scikit-Learn Gradient Boosting model"
+      title="Estimated Data: Forecast produced by trained regression pipeline"
       className={`inline-flex items-center gap-1.5 font-medium rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 ${
         size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-sm'
       }`}
