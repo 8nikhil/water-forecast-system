@@ -486,15 +486,15 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
             <img
               src="/images/water_sunset_hero.jpg"
               alt="Global weather data over serene water landscape"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover opacity-35"
             />
-            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-[1px]" />
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-white z-10 space-y-3">
-              <CloudRain className="w-10 h-10 text-white/90 drop-shadow-sm stroke-[1.5]" />
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white drop-shadow-md">
+            <div className="absolute inset-0 hero-faded-veil backdrop-blur-[1px]" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 z-10 space-y-3">
+              <CloudRain className="w-10 h-10 text-blue-600 stroke-[1.5]" />
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-100">
                 Features
               </h2>
-              <p className="text-sm sm:text-base text-slate-100 max-w-xl font-normal leading-relaxed drop-shadow">
+              <p className="text-sm sm:text-base text-slate-300 max-w-xl font-normal leading-relaxed">
                 Global weather data from forecast to archive — free, no sign-up, one JSON API.
               </p>
               <div className="flex items-center gap-3 pt-2">
@@ -506,7 +506,7 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
                 </button>
                 <button
                   onClick={() => navigateTo('analytics')}
-                  className="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/30 text-xs sm:text-sm font-semibold backdrop-blur-sm transition"
+                  className="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700 text-xs sm:text-sm font-semibold shadow-xs transition"
                 >
                   Pricing
                 </button>
@@ -514,14 +514,14 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
             </div>
           </div>
 
-          {/* 3 Dark Blue / Accent feature cards matching Image 2 */}
-          <div className="bg-[#0b1329] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-800 p-6 sm:p-8">
+          {/* 3-Column Feature Strip (soft faded neutral surface in Light Mode, charcoal in Dark Mode) */}
+          <div className="bg-slate-850 border-t border-slate-800 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-800 p-6 sm:p-8">
             <div className="flex items-start gap-4 p-4">
-              <div className="w-12 h-12 rounded-xl bg-blue-600/30 border border-blue-500/40 flex items-center justify-center shrink-0">
-                <Globe2 className="w-6 h-6 text-blue-400" />
+              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center shrink-0">
+                <Globe2 className="w-6 h-6 text-blue-600" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white">30+ Weather Models</h4>
+                <h4 className="text-sm font-bold text-slate-100">30+ Weather Models</h4>
                 <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                   Open-Meteo integrates numerical weather prediction models from national weather services worldwide.
                 </p>
@@ -529,11 +529,11 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
             </div>
 
             <div className="flex items-start gap-4 p-4">
-              <div className="w-12 h-12 rounded-xl bg-blue-600/30 border border-blue-500/40 flex items-center justify-center shrink-0">
-                <Zap className="w-6 h-6 text-blue-400" />
+              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center shrink-0">
+                <Zap className="w-6 h-6 text-blue-600" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white">Up to 1 km Resolution</h4>
+                <h4 className="text-sm font-bold text-slate-100">Up to 1 km Resolution</h4>
                 <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                   High-resolution local models capture microclimatic fluctuations, valley breezes, and urban heat islands.
                 </p>
@@ -541,11 +541,11 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
             </div>
 
             <div className="flex items-start gap-4 p-4">
-              <div className="w-12 h-12 rounded-xl bg-blue-600/30 border border-blue-500/40 flex items-center justify-center shrink-0">
-                <Clock className="w-6 h-6 text-blue-400" />
+              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center shrink-0">
+                <Clock className="w-6 h-6 text-blue-600" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white">Frequent Updates</h4>
+                <h4 className="text-sm font-bold text-slate-100">Frequent Updates</h4>
                 <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                   Most global models are updated every 6 hours, delivering near-real-time rainfall and temperature telemetry.
                 </p>
