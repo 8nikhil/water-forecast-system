@@ -8,7 +8,7 @@ services:
     name: aquapulse-water-forecaster
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     region: oregon
     healthCheckPath: /api/health
     autoDeploy: true

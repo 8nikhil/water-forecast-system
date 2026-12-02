@@ -45,9 +45,9 @@ ENV ENVIRONMENT=production
 
 EXPOSE 8000
 
-# Container Healthcheck (polls FastAPI health endpoint)
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD curl -f http://127.0.0.1:8000/api/health || exit 1
+# Container Healthcheck (polls FastAPI health endpoint on configured PORT)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD sh -c "curl -f http://127.0.0.1:${PORT:-8000}/api/health || exit 1"
 
 # Start Production Application
 CMD ["python", "backend/run.py"]
