@@ -80,94 +80,73 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
     <div className="space-y-24 pb-20 font-sans text-slate-800 dark:text-slate-100">
       
       {/* =========================================================================
-          1. HERO SECTION (Light-themed, clean layout matching user's reference)
+          1. HERO SECTION (Clean, human-engineered utility overview)
           ========================================================================= */}
-      <section className="relative -mt-4 pt-12 pb-14 overflow-hidden rounded-3xl mx-2 sm:mx-0 border border-slate-200/90 shadow-sm bg-gradient-to-br from-[#ebf3fa] via-[#f2f7fc] to-[#f8fafc]">
-        {/* Soft atmospheric water-sky glow circles */}
-        <div className="absolute top-0 right-10 w-96 h-96 bg-sky-200/40 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-10 w-80 h-80 bg-cyan-100/50 rounded-full blur-3xl pointer-events-none" />
-
+      <section className="relative -mt-4 pt-12 pb-12 overflow-hidden rounded-3xl mx-2 sm:mx-0 bg-slate-900 border border-slate-800 shadow-sm">
         <div className="max-w-5xl mx-auto px-6 sm:px-8 relative z-10 text-left">
-          
-          {/* Friendly pill badge with the user's core theme */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-50/90 border border-cyan-200/90 text-cyan-900 text-xs font-semibold mb-5 shadow-xs">
-            <span className="flex h-2 w-2 rounded-full bg-cyan-600" />
-            <span>Residential Water Analytics &amp; Forecasting · Migsun Vilaasa (120 Units)</span>
-          </div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+            Migsun Vilaasa · Greater Noida West · 120 Residential Units
+          </p>
 
-          {/* Heading matching screenshot: "Make Every Drop Count." */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.12]">
-            Make Every Drop Count.
+          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-100 tracking-tight leading-[1.18] max-w-3xl">
+            Water consumption monitoring and demand forecasting for residential towers.
           </h1>
 
-          {/* Subhead matching screenshot: "Simple, Predictive Water Intelligence." with vibrant cyan/teal gradient */}
-          <p className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mt-1.5 bg-gradient-to-r from-sky-500 via-cyan-500 to-teal-400 bg-clip-text text-transparent">
-            Simple, Predictive Water Intelligence.
+          <p className="text-sm sm:text-base text-slate-400 max-w-2xl leading-relaxed mt-4 mb-7">
+            Track daily usage across 120 flats in Towers A–D, evaluate Ridge Regression forecasts against Form-1A baselines, and review unusual overnight flow.
           </p>
 
-          {/* High-contrast readable description paragraph */}
-          <p className="text-sm sm:text-base text-slate-700 max-w-2xl leading-relaxed mt-4 mb-7 font-medium">
-            AquaPulse helps residential housing societies and facility managers monitor unit-level water consumption, model demand using Ridge Regression, and flag abnormal flow patterns early.
-          </p>
-
-          {/* Three buttons matching screenshot */}
-          <div className="flex flex-wrap items-center gap-3.5">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => onExploreApp('resident')}
-              className="px-6 py-3 rounded-xl text-sm font-bold bg-[#0284c7] hover:bg-[#0369a1] text-white shadow-sm hover:shadow transition flex items-center gap-2"
+              className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition flex items-center gap-2"
             >
-              <span>Explore Live Platform</span>
+              <span>Open Live Dashboard</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
             <button
               onClick={() => navigateTo('forecasting')}
-              className="px-6 py-3 rounded-xl text-sm font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-sm transition flex items-center gap-2"
+              className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition flex items-center gap-2"
             >
-              <TrendingUp className="w-4 h-4 text-cyan-600" />
-              <span>Open Demand Forecasting</span>
+              <TrendingUp className="w-4 h-4 text-slate-400" />
+              <span>View Demand Forecast</span>
             </button>
 
             <button
               onClick={onOpenSimulator}
-              className="px-5 py-3 rounded-xl text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition flex items-center gap-2"
+              className="px-4 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition flex items-center gap-1.5"
             >
-              <Play className="w-3.5 h-3.5 text-amber-600 fill-amber-600/30" />
-              <span>Test Leak Simulator</span>
+              <Play className="w-3.5 h-3.5 text-slate-400" />
+              <span>Run Flow Simulation</span>
             </button>
           </div>
 
-          {/* 4 Cards Row matching screenshot */}
-          <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
-            {/* Card 1 */}
-            <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-sm transition">
-              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">{(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(4)}</p>
-              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Holdout R² Score</h4>
-              <p className="text-xs text-slate-500 mt-0.5">Ridge Regression (±{VILAASA_MODEL_METRICS.mae_litres} L/day MAE)</p>
+          <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="p-4 sm:p-5 rounded-xl bg-slate-850 border border-slate-800">
+              <p className="text-2xl sm:text-[26px] font-bold text-slate-100 font-mono">120 Units</p>
+              <h4 className="text-xs font-semibold text-slate-200 mt-1.5">Residential flats</h4>
+              <p className="text-xs text-slate-400 mt-0.5">Towers A–D · {VILAASA_MODEL_METRICS.total_residents} residents</p>
             </div>
 
-            {/* Card 2 */}
-            <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-sm transition">
-              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">120 flats</p>
-              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Separate houses monitored</h4>
-              <p className="text-xs text-slate-500 mt-0.5">{VILAASA_MODEL_METRICS.total_residents} residents ({VILAASA_MODEL_METRICS.mean_lpcd} LPCD avg)</p>
+            <div className="p-4 sm:p-5 rounded-xl bg-slate-850 border border-slate-800">
+              <p className="text-2xl sm:text-[26px] font-bold text-slate-100 font-mono">{VILAASA_MODEL_METRICS.mean_lpcd} LPCD</p>
+              <h4 className="text-xs font-semibold text-slate-200 mt-1.5">Building mean</h4>
+              <p className="text-xs text-slate-400 mt-0.5">86 LPCD Form-1A target</p>
             </div>
 
-            {/* Card 3 */}
-            <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-sm transition">
-              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">86 LPCD</p>
-              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Design target</h4>
-              <p className="text-xs text-slate-500 mt-0.5">Form-1A baseline target</p>
+            <div className="p-4 sm:p-5 rounded-xl bg-slate-850 border border-slate-800">
+              <p className="text-2xl sm:text-[26px] font-bold text-slate-100 font-mono">{(VILAASA_MODEL_METRICS.r2_percentage / 100).toFixed(4)}</p>
+              <h4 className="text-xs font-semibold text-slate-200 mt-1.5">Holdout R²</h4>
+              <p className="text-xs text-slate-400 mt-0.5">Ridge · ±{VILAASA_MODEL_METRICS.mae_litres} L/day MAE</p>
             </div>
 
-            {/* Card 4 */}
-            <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-sm transition">
-              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">&lt;60 ms</p>
-              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Model Inference</h4>
-              <p className="text-xs text-slate-500 mt-0.5">Fast Ridge predictions</p>
+            <div className="p-4 sm:p-5 rounded-xl bg-slate-850 border border-slate-800">
+              <p className="text-2xl sm:text-[26px] font-bold text-slate-100 font-mono">4 Towers</p>
+              <h4 className="text-xs font-semibold text-slate-200 mt-1.5">Metered coverage</h4>
+              <p className="text-xs text-slate-400 mt-0.5">Daily &amp; hourly telemetry</p>
             </div>
           </div>
-
         </div>
       </section>
 
@@ -175,10 +154,7 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
           WATER CONSERVATION & RESILIENCE SHOWCASE (Handpump & Droplet in Water)
           ========================================================================= */}
       <section className="max-w-6xl mx-auto px-4">
-        <div className="p-8 sm:p-10 rounded-3xl bg-slate-50 border border-slate-200/90 text-slate-900 shadow-sm relative overflow-hidden">
-          {/* Subtle background glow */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-blue-100/50 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none" />
+        <div className="p-8 sm:p-10 rounded-3xl bg-slate-900 border border-slate-800 text-slate-100 shadow-sm relative overflow-hidden">
 
           <div className="relative z-10 max-w-3xl mb-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100/80 border border-blue-200 text-blue-800 text-xs font-semibold mb-3">
