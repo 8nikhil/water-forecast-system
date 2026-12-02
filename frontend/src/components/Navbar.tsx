@@ -107,13 +107,17 @@ export const Navbar: React.FC<Props> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-3">
 
-            {/* Left: 3-Line Menu Trigger + Logo + Current Section Badge */}
+            {/* Left: 3-Line Menu Trigger + Logo + Subtle Section Breadcrumb */}
             <div className="flex items-center gap-3 min-w-0">
               <button
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Open navigation menu"
                 title="Open Navigation Sections"
-                className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-slate-200 hover:text-cyan-400 transition shrink-0 flex items-center justify-center"
+                className={`p-2 rounded-xl transition shrink-0 flex items-center justify-center ${
+                  theme === 'light'
+                    ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    : 'text-zinc-300 hover:text-white hover:bg-[#2a2a32]'
+                }`}
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -122,20 +126,26 @@ export const Navbar: React.FC<Props> = ({
                 className="flex items-center gap-2.5 cursor-pointer select-none min-w-0"
                 onClick={() => handleNavClick('landing')}
               >
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-600 via-sky-500 to-blue-400 p-0.5 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
-                  <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-                    <Droplets className="w-4 h-4 text-cyan-400" />
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-600 via-cyan-500 to-sky-400 p-0.5 flex items-center justify-center shadow-sm shrink-0">
+                  <div className={`w-full h-full rounded-[9px] flex items-center justify-center ${
+                    theme === 'light' ? 'bg-white' : 'bg-[#18181c]'
+                  }`}>
+                    <Droplets className="w-4 h-4 text-sky-500" />
                   </div>
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-white text-base sm:text-lg tracking-tight">AquaPulse</span>
-                    <span className="px-1.5 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 hidden xs:inline-block">
+                    <span className={`font-extrabold text-base tracking-tight ${
+                      theme === 'light' ? 'text-slate-900' : 'text-white'
+                    }`}>AquaPulse</span>
+                    <span className={`text-[10px] font-semibold uppercase tracking-wider hidden sm:inline-block ${
+                      theme === 'light' ? 'text-sky-600' : 'text-sky-400'
+                    }`}>
                       Migsun Vilaasa
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-400 hidden md:block truncate max-w-[260px]">
-                    Water Consumption Monitoring &amp; Forecasting Platform
+                  <p className="text-[10px] text-slate-400 hidden lg:block truncate max-w-[260px]">
+                    Water Consumption Monitoring &amp; Forecasting
                   </p>
                 </div>
               </div>
@@ -143,10 +153,14 @@ export const Navbar: React.FC<Props> = ({
               {currentView !== 'landing' && activeNav && (
                 <button
                   onClick={() => setDrawerOpen(true)}
-                  className="hidden sm:inline-flex items-center gap-1.5 ml-2 px-3 py-1 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition shrink-0"
-                  title="Switch section from left menu"
+                  className={`hidden md:inline-flex items-center gap-1.5 ml-1 pl-3 border-l text-xs font-medium transition shrink-0 ${
+                    theme === 'light'
+                      ? 'border-slate-200 text-slate-600 hover:text-slate-900'
+                      : 'border-[#34343d] text-zinc-300 hover:text-white'
+                  }`}
+                  title="Switch section"
                 >
-                  <ActiveIcon className="w-3.5 h-3.5 text-cyan-400" />
+                  <ActiveIcon className="w-3.5 h-3.5 text-sky-500" />
                   <span>{activeNav.label}</span>
                   {activeNav.badge !== undefined && (
                     <span className="px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-rose-500 text-white">
@@ -172,37 +186,44 @@ export const Navbar: React.FC<Props> = ({
               </nav>
             )}
 
-            {/* Right: Action buttons & User Menu */}
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Right: Clean Utility Actions & Account Menu */}
+            <div className="flex items-center gap-1.5 shrink-0">
               {currentView === 'landing' ? (
                 <>
-                  {/* Theme Toggle Button */}
                   {onToggleTheme && (
                     <button
                       onClick={onToggleTheme}
                       title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-                      className="p-2 rounded-xl transition flex items-center justify-center bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 text-amber-400 hover:text-amber-300"
+                      className={`p-2 rounded-xl transition flex items-center justify-center ${
+                        theme === 'light'
+                          ? 'text-amber-500 hover:bg-slate-100'
+                          : 'text-sky-300 hover:bg-[#2a2a32]'
+                      }`}
                       aria-label="Toggle theme"
                     >
                       {theme === 'light' ? (
                         <Sun className="w-4 h-4 fill-amber-400 text-amber-500" />
                       ) : (
-                        <Moon className="w-4 h-4 fill-cyan-400/20 text-cyan-300" />
+                        <Moon className="w-4 h-4 fill-sky-400/20 text-sky-300" />
                       )}
                     </button>
                   )}
 
                   <button
                     onClick={() => onOpenAuth('login', 'resident')}
-                    className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 text-slate-200 hover:text-white transition flex items-center gap-1.5"
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${
+                      theme === 'light'
+                        ? 'text-slate-700 hover:bg-slate-100'
+                        : 'text-zinc-200 hover:bg-[#2a2a32]'
+                    }`}
                   >
-                    <LogIn className="w-3.5 h-3.5 text-cyan-400" />
-                    <span className="hidden sm:inline">Sign In</span>
+                    <LogIn className="w-3.5 h-3.5 text-sky-500" />
+                    <span className="hidden sm:inline">Log In</span>
                   </button>
 
                   <button
                     onClick={() => handleNavClick('dashboard')}
-                    className="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white shadow-md shadow-cyan-600/20 transition flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition flex items-center gap-1.5"
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
                     <span>Launch Platform</span>
@@ -211,44 +232,61 @@ export const Navbar: React.FC<Props> = ({
                 </>
               ) : (
                 <>
-                  {/* Live simulator trigger */}
+                  {/* Clean ghost tool actions */}
                   <button
                     onClick={onOpenSimulator}
                     title="Open Live Sensor & Leak Simulator"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition"
+                    className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl transition ${
+                      theme === 'light'
+                        ? 'text-slate-600 hover:text-amber-700 hover:bg-amber-50'
+                        : 'text-zinc-300 hover:text-amber-300 hover:bg-[#2a2a32]'
+                    }`}
                   >
-                    <Play className="w-3.5 h-3.5 text-amber-400" />
+                    <Play className="w-3.5 h-3.5 text-amber-500" />
                     <span>Simulator</span>
                   </button>
 
-                  {/* Manual dial reading trigger */}
                   <button
                     onClick={onOpenManualReading}
-                    title="Record Homeowner Manual Meter Dial"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-purple-500/10 text-purple-300 border border-purple-500/30 hover:bg-purple-500/20 transition"
+                    title="Record Manual Meter Dial"
+                    className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl transition ${
+                      theme === 'light'
+                        ? 'text-slate-600 hover:text-purple-700 hover:bg-purple-50'
+                        : 'text-zinc-300 hover:text-purple-300 hover:bg-[#2a2a32]'
+                    }`}
                   >
-                    <Gauge className="w-3.5 h-3.5 text-purple-400" />
+                    <Gauge className="w-3.5 h-3.5 text-purple-500" />
                     <span>Log Dial</span>
                   </button>
 
-                  {/* Quick Demo Switcher */}
-                  <div className="hidden md:flex items-center bg-slate-950 p-0.5 rounded-xl border border-slate-800 text-[11px]">
+                  {/* Understated Resident / Admin Pill */}
+                  <div className={`hidden sm:flex items-center p-0.5 rounded-xl text-[11px] ml-1 ${
+                    theme === 'light' ? 'bg-slate-100' : 'bg-[#25252c]'
+                  }`}>
                     <button
                       onClick={() => onQuickSwitchRole('resident')}
-                      className={`px-2 py-1 rounded-lg font-medium transition ${
+                      className={`px-2.5 py-1 rounded-lg font-semibold transition ${
                         currentUser?.role === 'resident'
-                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                          : 'text-slate-400 hover:text-slate-200'
+                          ? theme === 'light'
+                            ? 'bg-white text-slate-900 shadow-xs'
+                            : 'bg-[#363640] text-white shadow-xs'
+                          : theme === 'light'
+                            ? 'text-slate-500 hover:text-slate-900'
+                            : 'text-zinc-400 hover:text-white'
                       }`}
                     >
                       Resident
                     </button>
                     <button
                       onClick={() => onQuickSwitchRole('utility_admin')}
-                      className={`px-2 py-1 rounded-lg font-medium transition ${
+                      className={`px-2.5 py-1 rounded-lg font-semibold transition ${
                         currentUser?.role === 'utility_admin' || currentUser?.role === 'admin'
-                          ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                          : 'text-slate-400 hover:text-slate-200'
+                          ? theme === 'light'
+                            ? 'bg-white text-slate-900 shadow-xs'
+                            : 'bg-[#363640] text-white shadow-xs'
+                          : theme === 'light'
+                            ? 'text-slate-500 hover:text-slate-900'
+                            : 'text-zinc-400 hover:text-white'
                       }`}
                     >
                       Admin
@@ -260,58 +298,88 @@ export const Navbar: React.FC<Props> = ({
                     <button
                       onClick={onToggleTheme}
                       title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-                      className="p-2 rounded-xl transition flex items-center justify-center bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 text-amber-400 hover:text-amber-300"
+                      className={`p-2 rounded-xl transition flex items-center justify-center ${
+                        theme === 'light'
+                          ? 'text-amber-500 hover:bg-slate-100'
+                          : 'text-sky-300 hover:bg-[#2a2a32]'
+                      }`}
                       aria-label="Toggle theme"
                     >
                       {theme === 'light' ? (
                         <Sun className="w-4 h-4 fill-amber-400 text-amber-500" />
                       ) : (
-                        <Moon className="w-4 h-4 fill-cyan-400/20 text-cyan-300" />
+                        <Moon className="w-4 h-4 fill-sky-400/20 text-sky-300" />
                       )}
                     </button>
                   )}
 
-                  {/* User profile / Auth button */}
+                  {/* Clean User Chip & Auth Controls */}
                   {currentUser ? (
-                    <div className="flex items-center gap-2 pl-1 border-l border-slate-800">
+                    <div className={`flex items-center gap-1.5 pl-2 ml-1 border-l ${
+                      theme === 'light' ? 'border-slate-200' : 'border-[#34343d]'
+                    }`}>
                       <button
                         type="button"
                         onClick={() =>
                           onOpenAuth('login', currentUser.role === 'utility_admin' ? 'utility_admin' : 'resident')
                         }
-                        title="Account Login / Register"
-                        className="hidden xl:block text-right hover:opacity-80 transition"
+                        title="Account Log In / Sign Up"
+                        className={`flex items-center gap-2 px-2 py-1 rounded-xl transition text-left ${
+                          theme === 'light' ? 'hover:bg-slate-100' : 'hover:bg-[#2a2a32]'
+                        }`}
                       >
-                        <p className="text-xs font-semibold text-white leading-tight">{currentUser.full_name}</p>
-                        <p className="text-[10px] text-slate-400 leading-tight">
-                          {currentUser.role === 'utility_admin' ? 'Utility Director' : 'Resident Member'} · Switch
-                        </p>
+                        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                          currentUser.role === 'utility_admin'
+                            ? theme === 'light' ? 'bg-purple-100 text-purple-700' : 'bg-purple-500/20 text-purple-300'
+                            : theme === 'light' ? 'bg-sky-100 text-sky-700' : 'bg-sky-500/20 text-sky-300'
+                        }`}>
+                          {(currentUser.full_name || 'U').charAt(0).toUpperCase()}
+                        </div>
+                        <div className="hidden xl:block">
+                          <p className={`text-xs font-semibold leading-tight ${
+                            theme === 'light' ? 'text-slate-900' : 'text-white'
+                          }`}>
+                            {currentUser.full_name}
+                          </p>
+                          <p className={`text-[10px] leading-tight ${
+                            theme === 'light' ? 'text-slate-500' : 'text-zinc-400'
+                          }`}>
+                            {currentUser.role === 'utility_admin' ? 'Admin Portal' : 'Resident Portal'}
+                          </p>
+                        </div>
                       </button>
-                      <button
-                        onClick={() =>
-                          onOpenAuth('login', currentUser.role === 'utility_admin' ? 'utility_admin' : 'resident')
-                        }
-                        title="Log In / Sign Up"
-                        className="p-2 text-slate-400 hover:text-cyan-400 rounded-xl hover:bg-slate-800 transition"
-                      >
-                        <User className="w-4 h-4" />
-                      </button>
+
                       <button
                         onClick={onLogout}
                         title="Sign Out"
-                        className="p-2 text-slate-400 hover:text-rose-400 rounded-xl hover:bg-slate-800 transition"
+                        className={`p-2 rounded-xl transition ${
+                          theme === 'light'
+                            ? 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
+                            : 'text-zinc-400 hover:text-rose-400 hover:bg-[#2a2a32]'
+                        }`}
                       >
                         <LogOut className="w-4 h-4" />
                       </button>
                     </div>
                   ) : (
-                    <button
-                      onClick={() => onOpenAuth('login', 'resident')}
-                      className="px-3.5 py-1.5 text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl shadow-md shadow-cyan-600/30 transition flex items-center gap-1.5"
-                    >
-                      <User className="w-3.5 h-3.5" />
-                      <span>Sign In</span>
-                    </button>
+                    <div className="flex items-center gap-1.5 pl-1">
+                      <button
+                        onClick={() => onOpenAuth('login', 'resident')}
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition ${
+                          theme === 'light'
+                            ? 'text-slate-700 hover:bg-slate-100'
+                            : 'text-zinc-200 hover:bg-[#2a2a32]'
+                        }`}
+                      >
+                        Log In
+                      </button>
+                      <button
+                        onClick={() => onOpenAuth('register', 'resident')}
+                        className="px-3 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white rounded-xl shadow-xs transition"
+                      >
+                        Sign Up
+                      </button>
+                    </div>
                   )}
                 </>
               )}
@@ -471,25 +539,33 @@ export const Navbar: React.FC<Props> = ({
             className="p-3 mx-1 space-y-2 shrink-0"
           >
             {/* Quick Tools */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5">
               <button
                 onClick={() => { onOpenSimulator(); setDrawerOpen(false); }}
-                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 flex items-center justify-center gap-1.5 transition"
+                className={`px-3 py-1.5 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 transition ${
+                  theme === 'light'
+                    ? 'bg-amber-50/90 text-amber-700 hover:bg-amber-100/80'
+                    : 'bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                }`}
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>Simulator</span>
               </button>
               <button
                 onClick={() => { onOpenManualReading(); setDrawerOpen(false); }}
-                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-purple-500/10 text-purple-300 border border-purple-500/30 hover:bg-purple-500/20 flex items-center justify-center gap-1.5 transition"
+                className={`px-3 py-1.5 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 transition ${
+                  theme === 'light'
+                    ? 'bg-purple-50/90 text-purple-700 hover:bg-purple-100/80'
+                    : 'bg-purple-500/10 text-purple-300 hover:bg-purple-500/20'
+                }`}
               >
                 <Gauge className="w-3.5 h-3.5" />
                 <span>Log Dial</span>
               </button>
             </div>
 
-            {/* Auth Section: Log In / Sign Up + Account Status */}
-            <div className="grid grid-cols-2 gap-2">
+            {/* Auth Section: Log In / Sign Up */}
+            <div className="grid grid-cols-2 gap-1.5">
               <button
                 onClick={() => {
                   onOpenAuth('login', currentUser?.role === 'utility_admin' ? 'utility_admin' : 'resident');
@@ -497,11 +573,11 @@ export const Navbar: React.FC<Props> = ({
                 }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition ${
                   theme === 'light'
-                    ? 'bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100'
-                    : 'bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25'
+                    ? 'bg-slate-100 text-slate-800 hover:bg-slate-200/80'
+                    : 'bg-[#2a2a32] text-zinc-100 hover:bg-[#34343e]'
                 }`}
               >
-                <LogIn className="w-3.5 h-3.5" />
+                <LogIn className="w-3.5 h-3.5 text-sky-500" />
                 <span>Log In</span>
               </button>
               <button
@@ -509,11 +585,7 @@ export const Navbar: React.FC<Props> = ({
                   onOpenAuth('register', currentUser?.role === 'utility_admin' ? 'utility_admin' : 'resident');
                   setDrawerOpen(false);
                 }}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition ${
-                  theme === 'light'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                    : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'
-                }`}
+                className="px-3 py-1.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition bg-sky-600 hover:bg-sky-500 text-white shadow-xs"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Sign Up</span>
@@ -522,14 +594,20 @@ export const Navbar: React.FC<Props> = ({
 
             {/* Sectional Portal Login (Resident / Admin) + Theme + Sign Out */}
             <div className="flex items-center justify-between gap-1.5 pt-0.5">
-              <div className="flex items-center gap-1.5">
+              <div className={`flex items-center p-0.5 rounded-xl ${
+                theme === 'light' ? 'bg-slate-100' : 'bg-[#25252c]'
+              }`}>
                 <button
                   onClick={() => { onQuickSwitchRole('resident'); setDrawerOpen(false); }}
                   title="Switch / Log In to Residential Section"
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${
                     currentUser?.role === 'resident'
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                      : 'bg-slate-800 text-slate-300'
+                      ? theme === 'light'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'bg-[#363640] text-white shadow-xs'
+                      : theme === 'light'
+                        ? 'text-slate-500 hover:text-slate-900'
+                        : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   <User className="w-3 h-3" />
@@ -538,10 +616,14 @@ export const Navbar: React.FC<Props> = ({
                 <button
                   onClick={() => { onQuickSwitchRole('utility_admin'); setDrawerOpen(false); }}
                   title="Switch / Log In to Admin Section"
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${
                     currentUser?.role === 'utility_admin' || currentUser?.role === 'admin'
-                      ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                      : 'bg-slate-800 text-slate-300'
+                      ? theme === 'light'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'bg-[#363640] text-white shadow-xs'
+                      : theme === 'light'
+                        ? 'text-slate-500 hover:text-slate-900'
+                        : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   <Shield className="w-3 h-3" />
@@ -549,11 +631,15 @@ export const Navbar: React.FC<Props> = ({
                 </button>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 {onToggleTheme && (
                   <button
                     onClick={onToggleTheme}
-                    className="px-2 py-1 rounded-lg text-xs font-medium flex items-center gap-1 bg-slate-800 text-amber-400 border border-slate-700"
+                    className={`px-2 py-1.5 rounded-xl text-[11px] font-medium flex items-center gap-1 transition ${
+                      theme === 'light'
+                        ? 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
+                        : 'bg-[#2a2a32] text-zinc-200 hover:bg-[#34343e]'
+                    }`}
                   >
                     {theme === 'light' ? (
                       <>
@@ -562,7 +648,7 @@ export const Navbar: React.FC<Props> = ({
                       </>
                     ) : (
                       <>
-                        <Moon className="w-3.5 h-3.5 fill-cyan-400/20 text-cyan-300" />
+                        <Moon className="w-3.5 h-3.5 fill-sky-400/20 text-sky-300" />
                         <span>Dark</span>
                       </>
                     )}
@@ -572,7 +658,11 @@ export const Navbar: React.FC<Props> = ({
                   <button
                     onClick={() => { onLogout(); setDrawerOpen(false); }}
                     title="Sign Out"
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 bg-slate-800 border border-slate-700 transition"
+                    className={`p-1.5 rounded-xl transition ${
+                      theme === 'light'
+                        ? 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
+                        : 'text-zinc-400 hover:text-rose-400 hover:bg-[#2a2a32]'
+                    }`}
                   >
                     <LogOut className="w-3.5 h-3.5" />
                   </button>
