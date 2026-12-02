@@ -11,7 +11,13 @@ import {
 } from 'lucide-react';
 import { AnomalyEvent } from '../types';
 import { api } from '../services/api';
-import { VILAASA_FLATS_LIST, VILAASA_FLAT_TIMESERIES, formatTowerLabel } from '../data/migsunVilaasaData';
+import {
+  AGGREGATE_FLAT_ID,
+  VILAASA_FLATS_LIST,
+  VILAASA_FLAT_TIMESERIES,
+  VILAASA_COMPLEX_SUMMARY,
+  formatTowerLabel
+} from '../data/migsunVilaasaData';
 
 interface Props {
   anomalies: AnomalyEvent[];
@@ -19,7 +25,7 @@ interface Props {
 }
 
 export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
-  const [selectedFlatFilter, setSelectedFlatFilter] = useState<string>('A-101');
+  const [selectedFlatFilter, setSelectedFlatFilter] = useState<string>(AGGREGATE_FLAT_ID);
   const [filter, setFilter] = useState<'all' | 'active' | 'resolved' | 'dismissed'>('all');
   const [scanning, setScanning] = useState<boolean>(false);
   const [scanResult, setScanResult] = useState<string | null>(null);
@@ -85,7 +91,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
   }, [budgetLpcd, localStatuses]);
 
   const filtered = flatAnomalies.filter((a) => {
-    if (a.flat_id !== selectedFlatFilter) return false;
+    if (selectedFlatFilter !== AGGREGATE_FLAT_ID && a.flat_id !== selectedFlatFilter) return false;
     if (filter === 'all') return true;
     if (filter === 'active') return a.status === 'active' || a.status === 'investigating';
     return a.status === filter;
@@ -173,6 +179,9 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
               onChange={(e) => setSelectedFlatFilter(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
+              <option value={AGGREGATE_FLAT_ID} className="bg-slate-900 text-rose-300 font-bold">
+                All Towers Aggregate Average ({VILAASA_COMPLEX_SUMMARY.totalUnits} Units)
+              </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                   {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ)

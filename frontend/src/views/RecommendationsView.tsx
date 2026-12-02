@@ -8,7 +8,14 @@ import {
   Home
 } from 'lucide-react';
 import { Recommendation } from '../types';
-import { VILAASA_FLATS_LIST, VilaasaFlat, formatTowerLabel } from '../data/migsunVilaasaData';
+import {
+  AGGREGATE_FLAT_ID,
+  VILAASA_FLATS_LIST,
+  VILAASA_COMPLEX_SUMMARY,
+  VilaasaFlat,
+  formatTowerLabel,
+  getUnitOrAverage
+} from '../data/migsunVilaasaData';
 
 interface Props {
   recommendations: Recommendation[];
@@ -29,7 +36,7 @@ interface FlatTip {
 }
 
 export const RecommendationsView: React.FC<Props> = () => {
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
+  const [selectedFlatId, setSelectedFlatId] = useState<string>(AGGREGATE_FLAT_ID);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [statuses, setStatuses] = useState<Record<number, 'pending' | 'in_progress' | 'implemented'>>({
@@ -38,9 +45,7 @@ export const RecommendationsView: React.FC<Props> = () => {
 
   const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((a, f) => a + f.occupants, 0), []);
 
-  const currentFlat: VilaasaFlat = useMemo(() => {
-    return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId]);
+  const currentFlat: VilaasaFlat = useMemo(() => getUnitOrAverage(selectedFlatId), [selectedFlatId]);
 
   // Dynamically generate conservation tips from the flat's 7 measured activities
   const tips: FlatTip[] = useMemo(() => {
@@ -150,6 +155,9 @@ export const RecommendationsView: React.FC<Props> = () => {
             onChange={(e) => setSelectedFlatId(e.target.value)}
             className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
           >
+            <option value={AGGREGATE_FLAT_ID} className="bg-slate-900 text-amber-300 font-bold">
+              All Towers Aggregate Average ({VILAASA_COMPLEX_SUMMARY.totalUnits} Units · {VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD)
+            </option>
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                 {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ · {f.lpcd} LPCD)

@@ -36,12 +36,15 @@ import {
 } from 'lucide-react';
 import { TrendPoint, HourlyPoint, EndUseResponse } from '../types';
 import {
+  AGGREGATE_FLAT_ID,
   VILAASA_FLATS_LIST,
-  VILAASA_FLAT_TIMESERIES,
+  VILAASA_COMPLEX_SUMMARY,
   VILAASA_MODEL_METRICS,
   VilaasaFlat,
   FlatTimeseriesPoint,
-  formatTowerLabel
+  formatTowerLabel,
+  getUnitOrAverage,
+  getTimeseriesOrAverage
 } from '../data/migsunVilaasaData';
 
 interface Props {
@@ -53,17 +56,15 @@ interface Props {
 
 export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => {
   const [activeTab, setActiveTab] = useState<'flat' | 'enduse'>('flat');
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
+  const [selectedFlatId, setSelectedFlatId] = useState<string>(AGGREGATE_FLAT_ID);
   const [horizonDays, setHorizonDays] = useState<number>(30);
 
-  // Current Flat object
-  const currentFlat: VilaasaFlat = useMemo(() => {
-    return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId]);
+  // Current Flat object (or Complex Aggregate Average)
+  const currentFlat: VilaasaFlat = useMemo(() => getUnitOrAverage(selectedFlatId), [selectedFlatId]);
 
-  // Timeseries slice for selected flat
+  // Timeseries slice for selected unit / aggregate
   const flatTimeseries: FlatTimeseriesPoint[] = useMemo(() => {
-    const allPoints = VILAASA_FLAT_TIMESERIES[selectedFlatId] || VILAASA_FLAT_TIMESERIES['A-101'] || [];
+    const allPoints = getTimeseriesOrAverage(selectedFlatId);
     return allPoints.slice(0, horizonDays);
   }, [selectedFlatId, horizonDays]);
 
@@ -119,7 +120,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
   }, [currentFlat]);
 
   // Comparison data for the selected flat's Tower (30 units in Tower A/B/C/D for readable bar chart)
-  const selectedTower = selectedFlatId.split('-')[0] || 'A';
+  const selectedTower = selectedFlatId === AGGREGATE_FLAT_ID ? 'A' : (selectedFlatId.split('-')[0] || 'A');
   const allFlatsComparisonData = useMemo(() => {
     return VILAASA_FLATS_LIST
       .filter((f) => f.flat_id.startsWith(`${selectedTower}-`))
@@ -187,6 +188,9 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
               onChange={(e) => setSelectedFlatId(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
+              <option value={AGGREGATE_FLAT_ID} className="bg-slate-900 text-cyan-300 font-bold">
+                All Towers Aggregate Average ({VILAASA_COMPLEX_SUMMARY.totalUnits} Units · {VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD)
+              </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                   {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ - {f.tier})

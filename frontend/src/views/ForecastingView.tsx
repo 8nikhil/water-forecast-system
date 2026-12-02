@@ -37,12 +37,15 @@ import {
 } from 'recharts';
 import { ForecastResponse, ScenarioParams } from '../types';
 import {
+  AGGREGATE_FLAT_ID,
   VILAASA_FLATS_LIST,
-  VILAASA_FLAT_TIMESERIES,
+  VILAASA_COMPLEX_SUMMARY,
   VILAASA_MODEL_METRICS,
   VilaasaFlat,
   FlatTimeseriesPoint,
-  formatTowerLabel
+  formatTowerLabel,
+  getUnitOrAverage,
+  getTimeseriesOrAverage
 } from '../data/migsunVilaasaData';
 
 interface Props {
@@ -54,12 +57,10 @@ export const ForecastingView: React.FC<Props> = () => {
   // Navigation Tabs: 'daily' | 'horizon' | 'monthly' | 'scenarios'
   const [activeTab, setActiveTab] = useState<'daily' | 'horizon' | 'monthly' | 'scenarios'>('daily');
 
-  // Selected Flat
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
+  // Selected Unit / Complex Average
+  const [selectedFlatId, setSelectedFlatId] = useState<string>(AGGREGATE_FLAT_ID);
 
-  const currentFlat: VilaasaFlat = useMemo(() => {
-    return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId]);
+  const currentFlat: VilaasaFlat = useMemo(() => getUnitOrAverage(selectedFlatId), [selectedFlatId]);
 
   // --- TAB 1: Single Daily Forecast Inputs & State ---
   const [dailyDate, setDailyDate] = useState<string>(() => {
@@ -112,7 +113,7 @@ export const ForecastingView: React.FC<Props> = () => {
 
   // Horizon series generator
   const horizonSeries = useMemo(() => {
-    const timeseries = VILAASA_FLAT_TIMESERIES[selectedFlatId] || VILAASA_FLAT_TIMESERIES['A-101'] || [];
+    const timeseries = getTimeseriesOrAverage(selectedFlatId);
     const baseSlice = timeseries.slice(0, horizonDays);
     const rmse = VILAASA_MODEL_METRICS.rmse_litres;
 
@@ -261,6 +262,9 @@ export const ForecastingView: React.FC<Props> = () => {
             onChange={(e) => setSelectedFlatId(e.target.value)}
             className="bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-500 cursor-pointer"
           >
+            <option value={AGGREGATE_FLAT_ID} className="bg-slate-900 text-cyan-300 font-bold">
+              All Towers Aggregate Average ({VILAASA_COMPLEX_SUMMARY.totalUnits} Units · {VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD)
+            </option>
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                 {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ - {f.tier})

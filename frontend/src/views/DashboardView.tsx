@@ -29,12 +29,14 @@ import { ResponsiveContainer, AreaChart, Area, LineChart, Line, XAxis, YAxis, To
 import { DashboardSummary, TrendPoint, AnomalyEvent, Recommendation, User } from '../types';
 import { api } from '../services/api';
 import {
+  AGGREGATE_FLAT_ID,
   VILAASA_FLATS_LIST,
-  VILAASA_FLAT_TIMESERIES,
+  VILAASA_COMPLEX_SUMMARY,
   VILAASA_MODEL_METRICS,
-  VilaasaFlat,
   FlatTimeseriesPoint,
-  formatTowerLabel
+  formatTowerLabel,
+  getUnitOrAverage,
+  getTimeseriesOrAverage
 } from '../data/migsunVilaasaData';
 
 interface Props {
@@ -59,19 +61,17 @@ export const DashboardView: React.FC<Props> = ({
   onOpenManualReading,
   onOpenSimulator,
 }) => {
-  // Default to the first Migsun Vilaasa Flat A-101
-  const [selectedZoneId, setSelectedZoneId] = useState<string>('A-101');
+  // Default to the Complex Aggregate Average across all 120 Migsun Vilaasa units
+  const [selectedZoneId, setSelectedZoneId] = useState<string>(AGGREGATE_FLAT_ID);
   const [timeRange, setTimeRange] = useState<'7d' | '14d' | '30d'>('30d');
-  const [selectedFlat, setSelectedFlat] = useState<VilaasaFlat>(VILAASA_FLATS_LIST[0]);
+  const selectedFlat = getUnitOrAverage(selectedZoneId);
 
   const handleZoneChange = (zoneId: string) => {
     setSelectedZoneId(zoneId);
-    const found = VILAASA_FLATS_LIST.find((f) => f.flat_id === zoneId);
-    if (found) setSelectedFlat(found);
   };
 
-  // Get timeseries records for selected zone
-  const rawSeries = VILAASA_FLAT_TIMESERIES[selectedZoneId] || VILAASA_FLAT_TIMESERIES['A-101'] || [];
+  // Get timeseries records for selected zone (Complex Average or individual unit)
+  const rawSeries = getTimeseriesOrAverage(selectedZoneId);
   const timeseriesData = timeRange === '7d' 
     ? rawSeries.slice(-7) 
     : timeRange === '14d' 
@@ -124,12 +124,62 @@ export const DashboardView: React.FC<Props> = ({
             onChange={(e) => handleZoneChange(e.target.value)}
             className="bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-cyan-500"
           >
+            <option value={AGGREGATE_FLAT_ID}>
+              All Towers Aggregate Average ({VILAASA_COMPLEX_SUMMARY.totalUnits} Units · {VILAASA_COMPLEX_SUMMARY.totalResidents} Occ · {VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD)
+            </option>
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id}>
                 {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ - {f.tier})
               </option>
             ))}
           </select>
+        </div>
+      </div>
+
+      {/* Complex Aggregate & Average Telemetry Section (Always visible at top) */}
+      <div className="p-4 bg-gradient-to-r from-cyan-950/35 via-slate-900 to-sky-950/35 border border-cyan-500/25 rounded-2xl shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                Complex Aggregate &amp; Average
+              </span>
+              <span className="text-xs font-semibold text-slate-300">
+                All {VILAASA_COMPLEX_SUMMARY.totalUnits} Separate Units · {VILAASA_COMPLEX_SUMMARY.totalResidents} Residents
+              </span>
+            </div>
+            <p className="text-xs text-slate-400">
+              Society average across Towers A–D sits at <strong className="text-cyan-300">{VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD</strong> ({VILAASA_COMPLEX_SUMMARY.weightedLpcd} weighted LPCD) and <strong className="text-white">{VILAASA_COMPLEX_SUMMARY.avgDailyLiters} L/day</strong> per unit.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
+            <div className="px-3.5 py-2 bg-slate-950/80 border border-slate-800 rounded-xl">
+              <span className="text-[10px] uppercase text-slate-400 font-semibold block">Avg / Unit Daily</span>
+              <span className="text-sm font-extrabold text-cyan-400 font-mono">{VILAASA_COMPLEX_SUMMARY.avgDailyLiters} L/d</span>
+            </div>
+            <div className="px-3.5 py-2 bg-slate-950/80 border border-slate-800 rounded-xl">
+              <span className="text-[10px] uppercase text-slate-400 font-semibold block">Complex Daily Total</span>
+              <span className="text-sm font-extrabold text-white font-mono">{VILAASA_COMPLEX_SUMMARY.totalDailyLiters.toLocaleString()} L/d</span>
+            </div>
+            <div className="px-3.5 py-2 bg-slate-950/80 border border-slate-800 rounded-xl">
+              <span className="text-[10px] uppercase text-slate-400 font-semibold block">Mean Per-Capita</span>
+              <span className="text-sm font-extrabold text-emerald-400 font-mono">{VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD</span>
+            </div>
+            <div className="px-3.5 py-2 bg-slate-950/80 border border-slate-800 rounded-xl">
+              <span className="text-[10px] uppercase text-slate-400 font-semibold block">30-Day Society Total</span>
+              <span className="text-sm font-extrabold text-sky-400 font-mono">{(VILAASA_COMPLEX_SUMMARY.totalMonthlyLiters / 1000).toFixed(1)} kL</span>
+            </div>
+          </div>
+
+          {selectedZoneId !== AGGREGATE_FLAT_ID && (
+            <button
+              onClick={() => handleZoneChange(AGGREGATE_FLAT_ID)}
+              className="px-3 py-2 text-xs font-bold rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition shrink-0 self-start lg:self-center"
+            >
+              Show Complex Average
+            </button>
+          )}
         </div>
       </div>
 

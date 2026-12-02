@@ -28,15 +28,18 @@ import {
   ReferenceLine
 } from 'recharts';
 import {
+  AGGREGATE_FLAT_ID,
   VILAASA_FLATS_LIST,
-  VILAASA_FLAT_TIMESERIES,
+  VILAASA_COMPLEX_SUMMARY,
   VILAASA_MODEL_METRICS,
   VilaasaFlat,
-  formatTowerLabel
+  formatTowerLabel,
+  getUnitOrAverage,
+  getTimeseriesOrAverage
 } from '../data/migsunVilaasaData';
 
 export const ConservationView: React.FC = () => {
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
+  const [selectedFlatId, setSelectedFlatId] = useState<string>(AGGREGATE_FLAT_ID);
   const [analysisDays, setAnalysisDays] = useState<number>(30);
 
   // Household Intervention Simulation State
@@ -47,13 +50,11 @@ export const ConservationView: React.FC = () => {
 
   const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((a, f) => a + f.occupants, 0), []);
 
-  const currentFlat: VilaasaFlat = useMemo(() => {
-    return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId]);
+  const currentFlat: VilaasaFlat = useMemo(() => getUnitOrAverage(selectedFlatId), [selectedFlatId]);
 
   // Build timeseries with Form-1A variance & anomaly markers
   const timelineData = useMemo(() => {
-    const raw = (VILAASA_FLAT_TIMESERIES[selectedFlatId] || VILAASA_FLAT_TIMESERIES['A-101'] || []).slice(-analysisDays);
+    const raw = getTimeseriesOrAverage(selectedFlatId).slice(-analysisDays);
     const mean = raw.reduce((a, p) => a + p.actual_liters, 0) / (raw.length || 1);
     const std = Math.sqrt(raw.reduce((a, p) => a + Math.pow(p.actual_liters - mean, 2), 0) / (raw.length || 1)) || 1;
 
@@ -179,6 +180,9 @@ export const ConservationView: React.FC = () => {
               onChange={(e) => setSelectedFlatId(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
+              <option value={AGGREGATE_FLAT_ID} className="bg-slate-900 text-cyan-300 font-bold">
+                All Towers Aggregate Average ({VILAASA_COMPLEX_SUMMARY.totalUnits} Units · {VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD)
+              </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                   {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ · {f.lpcd} LPCD)

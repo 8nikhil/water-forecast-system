@@ -190,7 +190,12 @@ export interface VilaasaFlat {{
   end_use: VilaasaEndUseBreakdown;
 }}
 
+export const AGGREGATE_FLAT_ID = 'ALL_VILAASA';
+
 export function formatTowerLabel(flatId: string): string {{
+  if (flatId === AGGREGATE_FLAT_ID) {{
+    return 'All Towers Aggregate Average (120 Units)';
+  }}
   return `Tower ${{flatId.replace('-', ' ')}}`;
 }}
 
@@ -220,6 +225,83 @@ export const VILAASA_ACTIVITY_BENCHMARKS = {json.dumps(activity_benchmarks, inde
 export const VILAASA_FLATS_LIST: VilaasaFlat[] = {json.dumps(flats_list, indent=2)};
 
 export const VILAASA_FLAT_TIMESERIES: Record<string, FlatTimeseriesPoint[]> = {ts_block};
+
+const _unitCount = VILAASA_FLATS_LIST.length || 1;
+const _totalResidents = VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.occupants, 0);
+const _totalDailyL = VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.daily_liters, 0);
+const _totalMonthlyL = VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.monthly_liters, 0);
+const _totalAnnualL = VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.annual_liters, 0);
+const _totalTargetL = VILAASA_FLATS_LIST.reduce((acc, f) => acc + f.form1a_target_liters, 0);
+const _avgEndUse: VilaasaEndUseBreakdown = {{
+  bathing_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.bathing_l, 0) / _unitCount).toFixed(1),
+  toilet_flushing_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.toilet_flushing_l, 0) / _unitCount).toFixed(1),
+  washing_clothes_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_clothes_l, 0) / _unitCount).toFixed(1),
+  washing_utensils_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.washing_utensils_l, 0) / _unitCount).toFixed(1),
+  house_cleaning_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.house_cleaning_l, 0) / _unitCount).toFixed(1),
+  drinking_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.drinking_l, 0) / _unitCount).toFixed(1),
+  cooking_l: +(VILAASA_FLATS_LIST.reduce((a, f) => a + f.end_use.cooking_l, 0) / _unitCount).toFixed(1),
+}};
+
+export const VILAASA_COMPLEX_SUMMARY = {{
+  totalUnits: _unitCount,
+  totalResidents: _totalResidents,
+  avgOccupants: +(_totalResidents / _unitCount).toFixed(1),
+  totalDailyLiters: +_totalDailyL.toFixed(1),
+  avgDailyLiters: +(_totalDailyL / _unitCount).toFixed(1),
+  totalMonthlyLiters: +_totalMonthlyL.toFixed(1),
+  avgMonthlyLiters: +(_totalMonthlyL / _unitCount).toFixed(1),
+  meanLpcd: VILAASA_MODEL_METRICS.mean_lpcd,
+  weightedLpcd: VILAASA_MODEL_METRICS.weighted_lpcd,
+}};
+
+export const VILAASA_AGGREGATE_AVERAGE: VilaasaFlat = {{
+  flat_id: AGGREGATE_FLAT_ID,
+  source_batch: 'Complex Aggregate Average (120 Units)',
+  family_type: 'Complex Avg',
+  occupants: Math.round(_totalResidents / _unitCount),
+  tier: `${{VILAASA_MODEL_METRICS.mean_lpcd}} LPCD Avg`,
+  daily_liters: +(_totalDailyL / _unitCount).toFixed(1),
+  lpcd: VILAASA_MODEL_METRICS.mean_lpcd,
+  monthly_liters: +(_totalMonthlyL / _unitCount).toFixed(1),
+  annual_liters: +(_totalAnnualL / _unitCount).toFixed(1),
+  form1a_target_lpcd: 86.0,
+  form1a_target_liters: +(_totalTargetL / _unitCount).toFixed(1),
+  end_use: _avgEndUse,
+}};
+
+export const VILAASA_AGGREGATE_TIMESERIES: FlatTimeseriesPoint[] = (() => {{
+  const refSeries = VILAASA_FLAT_TIMESERIES[VILAASA_FLATS_LIST[0]?.flat_id] || [];
+  const allSeries = VILAASA_FLATS_LIST.map((f) => VILAASA_FLAT_TIMESERIES[f.flat_id] || []);
+  return refSeries.map((refPt, idx) => {{
+    const pts = allSeries.map((s) => s[idx]).filter(Boolean);
+    const n = pts.length || 1;
+    const avgLpcd = +(pts.reduce((a, p) => a + p.lpcd, 0) / n).toFixed(2);
+    return {{
+      date: refPt.date,
+      short_date: refPt.short_date,
+      day_of_week: refPt.day_of_week,
+      actual_liters: +(pts.reduce((a, p) => a + p.actual_liters, 0) / n).toFixed(1),
+      lpcd: avgLpcd,
+      predicted_liters: +(pts.reduce((a, p) => a + p.predicted_liters, 0) / n).toFixed(1),
+      form1a_target_liters: +(pts.reduce((a, p) => a + p.form1a_target_liters, 0) / n).toFixed(1),
+      temperature_c: +(pts.reduce((a, p) => a + p.temperature_c, 0) / n).toFixed(1),
+      rainfall_mm: +(pts.reduce((a, p) => a + p.rainfall_mm, 0) / n).toFixed(1),
+      supply_source: 'Municipal + Borewell Mix',
+      leak_flag: avgLpcd >= 92 ? 1 : 0,
+      notes: '120-Unit Daily Avg',
+    }};
+  }});
+}})();
+
+export function getUnitOrAverage(flatId: string): VilaasaFlat {{
+  if (flatId === AGGREGATE_FLAT_ID) return VILAASA_AGGREGATE_AVERAGE;
+  return VILAASA_FLATS_LIST.find((f) => f.flat_id === flatId) || VILAASA_FLATS_LIST[0];
+}}
+
+export function getTimeseriesOrAverage(flatId: string): FlatTimeseriesPoint[] {{
+  if (flatId === AGGREGATE_FLAT_ID) return VILAASA_AGGREGATE_TIMESERIES;
+  return VILAASA_FLAT_TIMESERIES[flatId] || VILAASA_AGGREGATE_TIMESERIES;
+}}
 """
 
     OUT_TS.write_text(ts_content, encoding="utf-8")

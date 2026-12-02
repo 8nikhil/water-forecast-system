@@ -10,20 +10,26 @@ import {
   Users
 } from 'lucide-react';
 import { api } from '../services/api';
-import { VILAASA_FLATS_LIST, VILAASA_ACTIVITY_BENCHMARKS, VilaasaFlat, formatTowerLabel } from '../data/migsunVilaasaData';
+import {
+  AGGREGATE_FLAT_ID,
+  VILAASA_FLATS_LIST,
+  VILAASA_COMPLEX_SUMMARY,
+  VILAASA_ACTIVITY_BENCHMARKS,
+  VilaasaFlat,
+  formatTowerLabel,
+  getUnitOrAverage
+} from '../data/migsunVilaasaData';
 
 interface Props {
   onOpenCsvImport: () => void;
 }
 
 export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
+  const [selectedFlatId, setSelectedFlatId] = useState<string>(AGGREGATE_FLAT_ID);
 
   const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((a, f) => a + f.occupants, 0), []);
 
-  const currentFlat: VilaasaFlat = useMemo(() => {
-    return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId]);
+  const currentFlat: VilaasaFlat = useMemo(() => getUnitOrAverage(selectedFlatId), [selectedFlatId]);
 
   const auditStats = useMemo(() => {
     const monthlyL = currentFlat.monthly_liters;
@@ -93,6 +99,9 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
               onChange={(e) => setSelectedFlatId(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
+              <option value={AGGREGATE_FLAT_ID} className="bg-slate-900 text-emerald-300 font-bold">
+                All Towers Aggregate Average ({VILAASA_COMPLEX_SUMMARY.totalUnits} Units · {VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD)
+              </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                   {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ)

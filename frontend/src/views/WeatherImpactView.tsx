@@ -20,14 +20,17 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import {
+  AGGREGATE_FLAT_ID,
   VILAASA_FLATS_LIST,
-  VILAASA_FLAT_TIMESERIES,
+  VILAASA_COMPLEX_SUMMARY,
   VilaasaFlat,
-  formatTowerLabel
+  formatTowerLabel,
+  getUnitOrAverage,
+  getTimeseriesOrAverage
 } from '../data/migsunVilaasaData';
 
 export const WeatherImpactView: React.FC = () => {
-  const [selectedFlatId, setSelectedFlatId] = useState<string>('A-101');
+  const [selectedFlatId, setSelectedFlatId] = useState<string>(AGGREGATE_FLAT_ID);
   const [selectedRangeDays, setSelectedRangeDays] = useState<number>(30);
 
   // Weather scenario simulation states
@@ -37,13 +40,10 @@ export const WeatherImpactView: React.FC = () => {
 
   const totalOccupants = useMemo(() => VILAASA_FLATS_LIST.reduce((a, f) => a + f.occupants, 0), []);
 
-  const currentFlat: VilaasaFlat = useMemo(() => {
-    return VILAASA_FLATS_LIST.find((f) => f.flat_id === selectedFlatId) || VILAASA_FLATS_LIST[0];
-  }, [selectedFlatId]);
+  const currentFlat: VilaasaFlat = useMemo(() => getUnitOrAverage(selectedFlatId), [selectedFlatId]);
 
   const series = useMemo(() => {
-    const raw = VILAASA_FLAT_TIMESERIES[selectedFlatId] || VILAASA_FLAT_TIMESERIES['A-101'] || [];
-    return raw.slice(-selectedRangeDays);
+    return getTimeseriesOrAverage(selectedFlatId).slice(-selectedRangeDays);
   }, [selectedFlatId, selectedRangeDays]);
 
   // Compute empirical correlation & OLS regression slope from actual flat timeseries
@@ -151,6 +151,9 @@ export const WeatherImpactView: React.FC = () => {
               onChange={(e) => setSelectedFlatId(e.target.value)}
               className="bg-transparent text-white text-xs font-semibold py-1 pr-2 focus:outline-none cursor-pointer"
             >
+              <option value={AGGREGATE_FLAT_ID} className="bg-slate-900 text-amber-300 font-bold">
+                All Towers Aggregate Average ({VILAASA_COMPLEX_SUMMARY.totalUnits} Units · {VILAASA_COMPLEX_SUMMARY.meanLpcd} LPCD)
+              </option>
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
                   {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ)
