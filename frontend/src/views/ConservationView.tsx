@@ -159,7 +159,7 @@ export const ConservationView: React.FC = () => {
               <h1 className="text-xl font-bold text-white flex items-center gap-2">
                 Water Conservation Analytics & Anomaly Detection
                 <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                  Migsun Vilaasa · 100 Residents
+                  Migsun Vilaasa · 120 Flats · 86.4 LPCD Avg
                 </span>
               </h1>
               <p className="text-xs text-slate-400 mt-1">
@@ -508,24 +508,24 @@ export const ConservationView: React.FC = () => {
 
       </div>
 
-      {/* All 20 Flats Efficiency & Recovery Ranking Table */}
+      {/* All 120 Flats Efficiency & Recovery Ranking Table */}
       <div className="p-6 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <Building className="w-5 h-5 text-sky-400" />
-              Migsun Vilaasa 20-Flat Efficiency & Recovery Ranking
+              Migsun Vilaasa 120-Flat Efficiency &amp; Recovery Ranking
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Comparative audit across 10 Nuclear & 10 Joint flats (100 residents total), sorted by per-capita LPCD vs 86.0 Form-1A benchmark.
+              Comparative audit across all {VILAASA_FLATS_LIST.length} separate flats ({totalOccupants} residents · 86.40 LPCD mean), sorted by per-capita LPCD vs 86.0 Form-1A benchmark.
             </p>
           </div>
           <span className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300">
-            20 Flats · {totalOccupants} Residents
+            120 Flats · {totalOccupants} Residents
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-96 overflow-y-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider font-semibold">

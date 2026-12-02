@@ -108,10 +108,10 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
     setScanResult(null);
     try {
       await api.scanAnomalies();
-      setScanResult(`Telemetry Scan Complete: Audited 600 records across 20 Migsun Vilaasa flats (100 residents). Found ${flatAnomalies.filter(a => a.status === 'active').length} active threshold alerts.`);
+      setScanResult(`Telemetry Scan Complete: Audited 3,600 records across 120 Migsun Vilaasa flats. Found ${flatAnomalies.filter(a => a.status === 'active').length} active threshold alerts.`);
       onRefresh();
     } catch {
-      setScanResult(`Telemetry Scan Complete: Audited 600 records across 20 Migsun Vilaasa flats.`);
+      setScanResult(`Telemetry Scan Complete: Audited 3,600 records across 120 Migsun Vilaasa flats.`);
     } finally {
       setScanning(false);
       setTimeout(() => setScanResult(null), 5000);
@@ -161,7 +161,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
             )}
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Monitors continuous night flow, LPCD spikes (&gt;{budgetLpcd} LPCD), and flat-level wastage across all 20 Migsun Vilaasa units
+            Monitors continuous night flow, LPCD spikes (&gt;{budgetLpcd} LPCD), and flat-level wastage across all 120 Migsun Vilaasa units
           </p>
         </div>
 
@@ -187,7 +187,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
             className="px-4 py-2 text-xs font-semibold rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white shadow-md shadow-cyan-600/30 transition flex items-center gap-1.5"
           >
             <Search className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} />
-            <span>{scanning ? 'Scanning Telemetry...' : 'Scan 20 Flats Now'}</span>
+            <span>{scanning ? 'Scanning Telemetry...' : 'Scan 120 Flats Now'}</span>
           </button>
         </div>
       </div>

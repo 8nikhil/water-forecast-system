@@ -387,7 +387,7 @@ export const DashboardView: React.FC<Props> = ({
                   </div>
                   <div>
                     <span className="text-xs font-bold text-white block">Usage Trends</span>
-                    <span className="text-[10px] text-slate-400">20 flats · 100 residents telemetry</span>
+                    <span className="text-[10px] text-slate-400">120 flats · 86.4 LPCD avg</span>
                   </div>
                 </div>
                 <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-sky-400 transition" />
@@ -498,57 +498,20 @@ export const DashboardView: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Per-Resident Activity Consumption Table */}
-      {selectedFlat.residents && selectedFlat.residents.length > 0 && (
-        <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                <Users className="w-4 h-4 text-sky-400" />
-                Flat {selectedZoneId} — Resident-Level Daily & 30-Day Activity Breakdown ({selectedFlat.family_type} · {selectedFlat.occupants} Members)
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Individual member contributions summing to Flat {selectedZoneId}'s {selectedFlat.daily_liters} L/day ({selectedFlat.monthly_liters.toLocaleString()} L / 30d).
-              </p>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider font-semibold">
-                  <th className="py-2.5 px-3">Flat Member</th>
-                  <th className="py-2.5 px-3 text-right">Bathing</th>
-                  <th className="py-2.5 px-3 text-right">Toilet Flush</th>
-                  <th className="py-2.5 px-3 text-right">Clothes</th>
-                  <th className="py-2.5 px-3 text-right">Utensils</th>
-                  <th className="py-2.5 px-3 text-right">Cleaning</th>
-                  <th className="py-2.5 px-3 text-right">Drinking</th>
-                  <th className="py-2.5 px-3 text-right">Cooking</th>
-                  <th className="py-2.5 px-3 text-right">Daily Total</th>
-                  <th className="py-2.5 px-3 text-right">30-Day Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono">
-                {selectedFlat.residents.map((res) => (
-                  <tr key={res.resident_unit} className="hover:bg-slate-800/30 transition">
-                    <td className="py-2.5 px-3 font-sans font-semibold text-white">{res.resident_unit}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{res.bathing_l} L</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{res.toilet_flushing_l} L</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{res.washing_clothes_l} L</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{res.washing_utensils_l} L</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{res.house_cleaning_l} L</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{res.drinking_l} L</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300">{res.cooking_l} L</td>
-                    <td className="py-2.5 px-3 text-right font-bold text-cyan-400">{res.daily_total_litres} L</td>
-                    <td className="py-2.5 px-3 text-right text-emerald-400">{res.monthly_total_litres_30d.toLocaleString()} L</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {/* Selected Flat Activity Daily & Monthly Summary Table */}
+      <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-white flex items-center gap-2">
+              <Users className="w-4 h-4 text-sky-400" />
+              Flat {selectedZoneId} — Complete Daily &amp; 30-Day Activity Breakdown ({selectedFlat.family_type} · {selectedFlat.occupants} Occupants)
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Mean across all 120 flats: {VILAASA_MODEL_METRICS.mean_lpcd} LPCD ({VILAASA_MODEL_METRICS.weighted_lpcd} weighted LPCD). Flat {selectedZoneId} totals {selectedFlat.daily_liters} L/day ({selectedFlat.monthly_liters.toLocaleString()} L / 30d).
+            </p>
           </div>
         </div>
-      )}
+      </div>
 
     </div>
   );

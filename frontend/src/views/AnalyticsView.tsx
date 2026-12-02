@@ -117,18 +117,21 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
     }));
   }, [currentFlat]);
 
-  // Comparison data for all 20 flats
+  // Comparison data for the selected flat's Tower (30 units in Tower A/B/C/D for readable bar chart)
+  const selectedTower = selectedFlatId.split('-')[0] || 'A';
   const allFlatsComparisonData = useMemo(() => {
-    return VILAASA_FLATS_LIST.map((f) => ({
-      flat_id: f.flat_id,
-      daily_liters: f.daily_liters,
-      lpcd: f.lpcd,
-      target_lpcd: 86.0,
-      occupants: f.occupants,
-      tier: f.tier,
-      isSelected: f.flat_id === selectedFlatId
-    }));
-  }, [selectedFlatId]);
+    return VILAASA_FLATS_LIST
+      .filter((f) => f.flat_id.startsWith(`${selectedTower}-`))
+      .map((f) => ({
+        flat_id: f.flat_id,
+        daily_liters: f.daily_liters,
+        lpcd: f.lpcd,
+        target_lpcd: 86.0,
+        occupants: f.occupants,
+        tier: f.tier,
+        isSelected: f.flat_id === selectedFlatId
+      }));
+  }, [selectedFlatId, selectedTower]);
 
   // Default synthetic diurnal profile scaled to current flat
   const flatHourlyData = useMemo(() => {
@@ -169,7 +172,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Empirical smart meter telemetry across 20 flats (100 residents: 10 Nuclear, 10 Joint), Form-1A clearance benchmarks, and sub-metered end-use distribution.
+            Empirical smart meter telemetry across {VILAASA_MODEL_METRICS.total_flats} separate flats ({VILAASA_MODEL_METRICS.total_residents} residents · {VILAASA_MODEL_METRICS.mean_lpcd} LPCD avg), Form-1A clearance benchmarks, and sub-metered end-use distribution.
           </p>
         </div>
 
@@ -413,48 +416,50 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
               </div>
             </div>
 
-            {/* Right: Comparative Demand Across 20 Flats */}
+            {/* Right: Comparative Demand Across Selected Tower Flats */}
             <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm">
               <h2 className="text-sm font-bold text-white flex items-center gap-2 mb-1">
                 <Building2 className="w-4 h-4 text-sky-400" />
-                <span>Comparative Daily Demand Across Migsun Vilaasa Flats</span>
+                <span>Tower {selectedTower} Comparative Daily Demand (30 Flats in Tower {selectedTower})</span>
               </h2>
               <p className="text-xs text-slate-400 mb-3">
-                Baseline daily water consumption across all 20 units (current unit highlighted in cyan).
+                Showing all 30 units in Tower {selectedTower} out of 120 flats (Flat {selectedFlatId} highlighted in cyan).
               </p>
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={allFlatsComparisonData}
-                    layout="vertical"
-                    margin={{ top: 5, right: 30, left: 40, bottom: 5 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
-                    <XAxis type="number" unit=" L" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                    <YAxis dataKey="flat_id" type="category" tick={{ fill: '#e2e8f0', fontSize: 10 }} width={45} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#0f172a',
-                        borderColor: '#334155',
-                        borderRadius: '0.75rem',
-                        color: '#f8fafc',
-                        fontSize: '12px'
-                      }}
-                      formatter={(val: any, _: any, item: any) => [
-                        `${val} L/day (${item.payload.occupants} Occ · ${item.payload.lpcd} LPCD)`,
-                        `Flat ${item.payload.flat_id}`
-                      ]}
-                    />
-                    <Bar dataKey="daily_liters" radius={[0, 4, 4, 0]}>
-                      {allFlatsComparisonData.map((entry, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={entry.flat_id === selectedFlatId ? '#06b6d4' : '#334155'}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="h-64 w-full overflow-y-auto pr-1">
+                <div style={{ height: 680 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={allFlatsComparisonData}
+                      layout="vertical"
+                      margin={{ top: 5, right: 30, left: 40, bottom: 5 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+                      <XAxis type="number" unit=" L" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                      <YAxis dataKey="flat_id" type="category" tick={{ fill: '#e2e8f0', fontSize: 10 }} width={48} interval={0} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#0f172a',
+                          borderColor: '#334155',
+                          borderRadius: '0.75rem',
+                          color: '#f8fafc',
+                          fontSize: '12px'
+                        }}
+                        formatter={(val: any, _: any, item: any) => [
+                          `${val} L/day (${item.payload.occupants} Occ · ${item.payload.lpcd} LPCD)`,
+                          `Flat ${item.payload.flat_id}`
+                        ]}
+                      />
+                      <Bar dataKey="daily_liters" radius={[0, 4, 4, 0]}>
+                        {allFlatsComparisonData.map((entry, index) => (
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={entry.flat_id === selectedFlatId ? '#06b6d4' : '#334155'}
+                          />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </div>
             </div>
 

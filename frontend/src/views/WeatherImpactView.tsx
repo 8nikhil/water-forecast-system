@@ -133,11 +133,11 @@ export const WeatherImpactView: React.FC = () => {
               <span>Weather & Climate Impact Analysis</span>
             </h1>
             <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              Migsun Vilaasa · 20 Flats ({totalOccupants} Residents)
+              Migsun Vilaasa · 120 Flats ({totalOccupants} Residents)
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Measures how Greater Noida ambient temperatures and rainfall events affect daily residential water consumption across all 20 flats.
+            Measures how Greater Noida ambient temperatures and rainfall events affect daily residential water consumption across all 120 separate flats.
           </p>
         </div>
 

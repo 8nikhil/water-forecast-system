@@ -138,7 +138,7 @@ export const RecommendationsView: React.FC<Props> = () => {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Tailored activity-level water saving roadmap derived from {totalOccupants} residents across 20 Migsun Vilaasa flats.
+            Tailored activity-level water saving roadmap derived across 120 separate Migsun Vilaasa flats ({totalOccupants} residents · 86.4 LPCD mean).
           </p>
         </div>
 

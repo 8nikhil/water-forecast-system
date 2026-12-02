@@ -1,5 +1,5 @@
 """
-Generates frontend/src/data/migsunVilaasaData.ts directly from processed CSVs
+Generates frontend/src/data/migsunVilaasaData.ts directly from the 120-flat CSVs
 and freshly trained ML model predictions & evaluation audit JSONs.
 """
 
@@ -17,7 +17,6 @@ OUT_TS = BASE_DIR / "frontend" / "src" / "data" / "migsunVilaasaData.ts"
 
 def main():
     df_baseline = pd.read_csv(PROCESSED_DIR / "migsun_vilaasa_baseline_end_use.csv")
-    df_residents = pd.read_csv(PROCESSED_DIR / "migsun_vilaasa_100_residents.csv")
     df_ts = pd.read_csv(PROCESSED_DIR / "migsun_vilaasa_daily_timeseries.csv")
 
     with open(ML_DIR / "models" / "evaluation_metrics.json", "r", encoding="utf-8") as f:
@@ -60,31 +59,14 @@ def main():
     X_aligned = X_enc.reindex(columns=encoded_features, fill_value=0)
     df_all["predicted_liters"] = np.round(np.clip(model.predict(X_aligned), 40.0, 2000.0), 1)
 
-    # Build VILAASA_FLATS_LIST with embedded resident breakdown
+    # Build VILAASA_FLATS_LIST for all 120 completely separate flats
     flats_list = []
     for _, row in df_baseline.iterrows():
         fid = str(row["Flat_ID"])
         occ = int(row["Occupants"])
-        res_rows = df_residents[df_residents["Flat_ID"] == fid].sort_values("member_number_in_family")
-        residents = [
-            {
-                "resident_unit": str(r["Resident_Unit"]),
-                "member_number": int(r["member_number_in_family"]),
-                "daily_total_litres": float(r["daily_total_litres"]),
-                "bathing_l": float(r["bathing_l_day"]),
-                "toilet_flushing_l": float(r["toilet_flushing_l_day"]),
-                "washing_clothes_l": float(r["washing_clothes_l_day"]),
-                "washing_utensils_l": float(r["washing_utensils_l_day"]),
-                "house_cleaning_l": float(r["house_cleaning_l_day"]),
-                "drinking_l": float(r["drinking_l_day"]),
-                "cooking_l": float(r["cooking_l_day"]),
-                "monthly_total_litres_30d": float(r["monthly_total_litres_30d"]),
-                "lpcd": float(r["lpcd"]),
-            }
-            for _, r in res_rows.iterrows()
-        ]
         flats_list.append({
             "flat_id": fid,
+            "source_batch": str(row.get("Source_Batch", "Migsun Vilaasa")),
             "family_type": str(row["Family_Type"]),
             "occupants": occ,
             "tier": str(row["Usage_Category"]),
@@ -103,15 +85,14 @@ def main():
                 "drinking_l": float(row["Drinking_L"]),
                 "cooking_l": float(row["Cooking_L"]),
             },
-            "residents": residents,
         })
 
-    # Build VILAASA_FLAT_TIMESERIES map (20 flats + ALL_VILAASA)
-    ts_map = {}
+    # Build compact VILAASA_FLAT_TIMESERIES map (120 flats x 30 days)
+    ts_lines = []
     for fid in df_baseline["Flat_ID"].tolist():
         sub = df_all[df_all["Flat_ID"] == fid].sort_values("Date_dt")
         occ = int(sub["Occupants"].iloc[0])
-        ts_map[fid] = [
+        pts = [
             {
                 "date": str(r["Date"]),
                 "short_date": pd.Timestamp(r["Date"]).strftime("%d %b"),
@@ -128,32 +109,39 @@ def main():
             }
             for _, r in sub.iterrows()
         ]
+        ts_lines.append(f"  {json.dumps(fid)}: {json.dumps(pts)}")
 
-    champ_name = audit_metrics.get("model_architecture", "Linear Regression")
+    champ_name = audit_metrics.get("model_architecture", "Ridge Regression")
     test_m = audit_metrics.get("test_metrics", {})
     train_m = audit_metrics.get("train_metrics", {})
     diag = audit_metrics.get("diagnostics", {})
     gap = audit_metrics.get("generalization_gap", {})
 
+    mean_lpcd = round(float(df_baseline["Per_Head_Daily_L (LPCD)"].mean()), 2)
+    weighted_lpcd = round(float(df_baseline["Total_House_Daily_L"].sum() / df_baseline["Occupants"].sum()), 2)
+    total_occ = int(df_baseline["Occupants"].sum())
+
     model_metrics_obj = {
         "algorithm": champ_name,
-        "r2_percentage": round(float(test_m.get("r2_score", 0.9823)) * 100.0, 2),
-        "train_r2_percentage": round(float(train_m.get("r2_score", 0.9848)) * 100.0, 2),
-        "r2_gap_pct": float(gap.get("r2_gap_pct", 0.26)),
-        "mae_litres": float(test_m.get("mae_litres", 8.88)),
-        "rmse_litres": float(test_m.get("rmse_litres", 11.19)),
-        "mape_pct": float(test_m.get("mape_pct", 2.18)),
-        "training_samples": int(audit_metrics.get("train_samples", 360)),
-        "test_samples": int(audit_metrics.get("test_samples", 100)),
-        "total_residents": int(len(df_residents)),
+        "r2_percentage": round(float(test_m.get("r2_score", 0.9804)) * 100.0, 2),
+        "train_r2_percentage": round(float(train_m.get("r2_score", 0.9839)) * 100.0, 2),
+        "r2_gap_pct": float(gap.get("r2_gap_pct", 0.35)),
+        "mae_litres": float(test_m.get("mae_litres", 11.03)),
+        "rmse_litres": float(test_m.get("rmse_litres", 14.86)),
+        "mape_pct": float(test_m.get("mape_pct", 2.76)),
+        "training_samples": int(audit_metrics.get("train_samples", 2160)),
+        "test_samples": int(audit_metrics.get("test_samples", 600)),
+        "total_residents": total_occ,
         "total_flats": int(len(df_baseline)),
-        "total_features": int(audit_metrics.get("total_features", 41)),
+        "mean_lpcd": mean_lpcd,
+        "weighted_lpcd": weighted_lpcd,
+        "total_features": int(audit_metrics.get("total_features", 141)),
         "train_date_range": audit_metrics.get("train_date_range", "2026-10-08 to 2026-10-25"),
         "test_date_range": audit_metrics.get("test_date_range", "2026-10-26 to 2026-10-30"),
-        "durbin_watson": float(diag.get("durbin_watson", 1.665)),
-        "shapiro_wilk_p": float(diag.get("shapiro_wilk_p", 0.4739)),
+        "durbin_watson": float(diag.get("durbin_watson", 1.85)),
+        "shapiro_wilk_p": float(diag.get("shapiro_wilk_p", 0.12)),
         "design_target_lpcd": 86.0,
-        "baseline_name": "MoEFCC Form-1A Clearance (100 Residents / 20 Flats)",
+        "baseline_name": "MoEFCC Form-1A Clearance (120 Separate Flats · 86.4 LPCD Avg)",
     }
 
     benchmarks_arr = [v for v in eval_metrics.values()]
@@ -172,8 +160,10 @@ def main():
         {"activity": "Cooking", "lpcd": 3.2, "nuclear_4_l": 13.0, "joint_6_l": 19.2, "share_pct": 3.7},
     ]
 
-    ts_content = f"""// Auto-generated Migsun Vilaasa 100-Resident / 20-Flat Telemetry & AI Model Dataset
-// Generated from 100 resident-level records randomly mapped to the 20 Migsun Vilaasa flats & trained ML models
+    ts_block = "{\n" + ",\n".join(ts_lines) + "\n}"
+
+    ts_content = f"""// Auto-generated Migsun Vilaasa 120-Flat Telemetry & AI Model Dataset
+// Combines the 20 original Migsun Vilaasa flats + 100 newly provided separate flats (120 distinct units total)
 
 export interface VilaasaEndUseBreakdown {{
   bathing_l: number;
@@ -185,23 +175,9 @@ export interface VilaasaEndUseBreakdown {{
   cooking_l: number;
 }}
 
-export interface VilaasaResidentRecord {{
-  resident_unit: string;
-  member_number: number;
-  daily_total_litres: number;
-  bathing_l: number;
-  toilet_flushing_l: number;
-  washing_clothes_l: number;
-  washing_utensils_l: number;
-  house_cleaning_l: number;
-  drinking_l: number;
-  cooking_l: number;
-  monthly_total_litres_30d: number;
-  lpcd: number;
-}}
-
 export interface VilaasaFlat {{
   flat_id: string;
+  source_batch?: string;
   family_type: 'Nuclear' | 'Joint' | string;
   occupants: number;
   tier: 'Low' | 'Moderate' | 'High' | string;
@@ -212,7 +188,6 @@ export interface VilaasaFlat {{
   form1a_target_lpcd: number;
   form1a_target_liters: number;
   end_use: VilaasaEndUseBreakdown;
-  residents?: VilaasaResidentRecord[];
 }}
 
 export interface FlatTimeseriesPoint {{
@@ -240,11 +215,11 @@ export const VILAASA_ACTIVITY_BENCHMARKS = {json.dumps(activity_benchmarks, inde
 
 export const VILAASA_FLATS_LIST: VilaasaFlat[] = {json.dumps(flats_list, indent=2)};
 
-export const VILAASA_FLAT_TIMESERIES: Record<string, FlatTimeseriesPoint[]> = {json.dumps(ts_map, indent=2)};
+export const VILAASA_FLAT_TIMESERIES: Record<string, FlatTimeseriesPoint[]> = {ts_block};
 """
 
     OUT_TS.write_text(ts_content, encoding="utf-8")
-    print(f"Successfully generated {OUT_TS} ({len(flats_list)} flats, 100 residents, 600 TS points).")
+    print(f"Successfully generated {OUT_TS} ({len(flats_list)} separate flats, {total_occ} occupants, mean {mean_lpcd} LPCD, {len(df_all)} TS points).")
 
 
 if __name__ == "__main__":

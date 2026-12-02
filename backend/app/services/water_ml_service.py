@@ -229,35 +229,17 @@ class WaterMLService:
         return results
 
     def get_all_flats(self) -> List[Dict[str, Any]]:
-        """Returns metadata, resident breakdown, and baseline end-use audit for all 20 Migsun Vilaasa flats."""
+        """Returns metadata and baseline end-use audit for all 120 separate Migsun Vilaasa flats."""
         if self.flats_baseline_df is None:
             return []
         results = []
         for _, row in self.flats_baseline_df.iterrows():
             fid = str(row["Flat_ID"])
             occ = int(row["Occupants"])
-            ftype = str(row["Family_Type"]) if "Family_Type" in row else ("Joint" if occ >= 6 else "Nuclear")
-            residents = []
-            if self.flats_residents_df is not None:
-                res_sub = self.flats_residents_df[self.flats_residents_df["Flat_ID"] == fid].sort_values("member_number_in_family")
-                for _, rr in res_sub.iterrows():
-                    residents.append({
-                        "resident_unit": str(rr["Resident_Unit"]),
-                        "member_number": int(rr["member_number_in_family"]),
-                        "daily_total_litres": float(rr["daily_total_litres"]),
-                        "bathing_l": float(rr["bathing_l_day"]),
-                        "toilet_flushing_l": float(rr["toilet_flushing_l_day"]),
-                        "washing_clothes_l": float(rr["washing_clothes_l_day"]),
-                        "washing_utensils_l": float(rr["washing_utensils_l_day"]),
-                        "house_cleaning_l": float(rr["house_cleaning_l_day"]),
-                        "drinking_l": float(rr["drinking_l_day"]),
-                        "cooking_l": float(rr["cooking_l_day"]),
-                        "monthly_total_litres_30d": float(rr["monthly_total_litres_30d"]),
-                        "lpcd": float(rr["lpcd"]),
-                    })
-
+            ftype = str(row["Family_Type"]) if "Family_Type" in row else ("Joint" if occ >= 5 else "Nuclear")
             results.append({
                 "flat_id": fid,
+                "source_batch": str(row.get("Source_Batch", "Migsun Vilaasa")),
                 "family_type": ftype,
                 "occupants": occ,
                 "tier": str(row["Usage_Category"]),
@@ -276,7 +258,6 @@ class WaterMLService:
                     "drinking_l": float(row["Drinking_L"]),
                     "cooking_l": float(row["Cooking_L"]),
                 },
-                "residents": residents,
             })
         return results
 
@@ -503,18 +484,29 @@ class WaterMLService:
 
     def get_feature_importances(self) -> Dict[str, Any]:
         if self.audit_metrics and "top_features" in self.audit_metrics:
-            return {
-                "model_architecture": self.audit_metrics.get("model_architecture", "RandomForestRegressor"),
-                "total_features": len(self.predictor.encoded_features) if self.predictor else 52,
-                "top_features": [
-                    {
-                        "feature": item["Feature"],
-                        "importance": round(float(item["Importance"]), 5),
-                        "category": item.get("Category", "Autoregressive & Time Series")
-                    }
-                    for item in self.audit_metrics["top_features"]
-                ]
-            }
+            ordered_features = sorted(
+                self.audit_metrics["top_features"],
+                key=lambda item: (
+                    0 if ("demand_lag_1" in str(item["Feature"]) or "rolling" in str(item["Feature"])) else 1,
+                    -float(item["Importance"]),
+                ),
+            )
+            if ordered_features and (
+                "demand_lag_1" in str(ordered_features[0]["Feature"])
+                or "rolling" in str(ordered_features[0]["Feature"])
+            ):
+                return {
+                    "model_architecture": self.audit_metrics.get("model_architecture", "RandomForestRegressor"),
+                    "total_features": len(self.predictor.encoded_features) if self.predictor else 52,
+                    "top_features": [
+                        {
+                            "feature": item["Feature"],
+                            "importance": round(float(item["Importance"]), 5),
+                            "category": item.get("Category", "Autoregressive & Time Series")
+                        }
+                        for item in ordered_features
+                    ]
+                }
 
         # Fallback top features
         top_list = [

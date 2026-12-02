@@ -148,9 +148,9 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
 
             {/* Card 2 */}
             <div className="p-5 rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-sm transition">
-              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">20 flats</p>
-              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Houses monitored</h4>
-              <p className="text-xs text-slate-500 mt-0.5">{VILAASA_MODEL_METRICS.total_residents} residents (Nuclear &amp; Joint)</p>
+              <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 font-mono">120 flats</p>
+              <h4 className="text-sm font-bold text-slate-900 mt-1.5">Separate houses monitored</h4>
+              <p className="text-xs text-slate-500 mt-0.5">{VILAASA_MODEL_METRICS.total_residents} residents ({VILAASA_MODEL_METRICS.mean_lpcd} LPCD avg)</p>
             </div>
 
             {/* Card 3 */}
@@ -680,18 +680,18 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
           </div>
 
           <div className="p-6 rounded-2xl bg-white border border-slate-200/90 text-center shadow-xs hover:shadow-md transition">
-            <p className="text-4xl font-extrabold text-emerald-600 font-mono mb-2">600</p>
+            <p className="text-4xl font-extrabold text-emerald-600 font-mono mb-2">3,600</p>
             <h3 className="text-sm font-bold text-slate-900 mb-1">Daily Telemetry Records</h3>
             <p className="text-xs text-slate-500">
-              20 Migsun Vilaasa flats monitored continuously across 30 days.
+              120 Migsun Vilaasa flats monitored continuously across 30 days.
             </p>
           </div>
 
           <div className="p-6 rounded-2xl bg-white border border-slate-200/90 text-center shadow-xs hover:shadow-md transition">
-            <p className="text-4xl font-extrabold text-blue-600 font-mono mb-2">20 / 100</p>
+            <p className="text-4xl font-extrabold text-blue-600 font-mono mb-2">120 / 600</p>
             <h3 className="text-sm font-bold text-slate-900 mb-1">Flats &amp; Residents Monitored</h3>
             <p className="text-xs text-slate-500">
-              10 Nuclear (4 occ) + 10 Joint (6 occ) households across Towers A–D.
+              20 original + 100 extended flats averaging 86.40 LPCD across Towers A–D.
             </p>
           </div>
 
@@ -961,7 +961,7 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
                 Machine Learning vs. Traditional ARIMA: {VILAASA_MODEL_METRICS.r2_percentage}% Accuracy Benchmark
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                Deep dive into our 5-model benchmark across 100 residents &amp; 20 Migsun Vilaasa flats. Why {VILAASA_MODEL_METRICS.algorithm} and ensemble regressors deliver precision on residential telemetry.
+                Deep dive into our 5-model benchmark across all 120 separate Migsun Vilaasa flats (600 residents). Why {VILAASA_MODEL_METRICS.algorithm} and ensemble regressors deliver {VILAASA_MODEL_METRICS.r2_percentage}% precision on residential telemetry.
               </p>
             </div>
             <button

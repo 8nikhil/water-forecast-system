@@ -81,7 +81,7 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
             <span>Audit Reports & Water Accounting Center</span>
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
-            Official 30-day Migsun Vilaasa flat-level &amp; complex water audit (20 Flats · {totalOccupants} Residents)
+            Official 30-day Migsun Vilaasa flat-level water audit (120 Separate Flats · {totalOccupants} Residents · 86.4 LPCD avg)
           </p>
         </div>
 
@@ -236,46 +236,6 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
           </div>
         </div>
 
-        {/* Individual Resident Member Table */}
-        {currentFlat.residents && (
-          <div>
-            <h3 className="text-sm font-bold text-white print:text-black uppercase tracking-wider mb-3 flex items-center gap-2">
-              <Users className="w-4 h-4 text-sky-400" />
-              <span>Flat {selectedFlatId} Individual Member Breakdown ({currentFlat.occupants} Residents)</span>
-            </h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border border-slate-800 print:border-slate-200 rounded-xl overflow-hidden">
-                <thead className="bg-slate-950 print:bg-slate-100 text-slate-400 uppercase text-[10px]">
-                  <tr>
-                    <th className="py-2.5 px-3">Flat Member</th>
-                    <th className="py-2.5 px-3 text-right">Bathing</th>
-                    <th className="py-2.5 px-3 text-right">Flushing</th>
-                    <th className="py-2.5 px-3 text-right">Clothes</th>
-                    <th className="py-2.5 px-3 text-right">Utensils</th>
-                    <th className="py-2.5 px-3 text-right">Cleaning</th>
-                    <th className="py-2.5 px-3 text-right">Daily Total</th>
-                    <th className="py-2.5 px-3 text-right">30-Day Total</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800 font-mono">
-                  {currentFlat.residents.map((res) => (
-                    <tr key={res.resident_unit}>
-                      <td className="py-2.5 px-3 font-sans font-semibold text-white print:text-black">{res.resident_unit}</td>
-                      <td className="py-2.5 px-3 text-right text-slate-300">{res.bathing_l} L</td>
-                      <td className="py-2.5 px-3 text-right text-slate-300">{res.toilet_flushing_l} L</td>
-                      <td className="py-2.5 px-3 text-right text-slate-300">{res.washing_clothes_l} L</td>
-                      <td className="py-2.5 px-3 text-right text-slate-300">{res.washing_utensils_l} L</td>
-                      <td className="py-2.5 px-3 text-right text-slate-300">{res.house_cleaning_l} L</td>
-                      <td className="py-2.5 px-3 text-right text-cyan-400 font-bold">{res.daily_total_litres} L</td>
-                      <td className="py-2.5 px-3 text-right text-emerald-400">{res.monthly_total_litres_30d.toLocaleString()} L</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
         {/* Prioritized Conservation Roadmap */}
         <div>
           <h3 className="text-sm font-bold text-white print:text-black uppercase tracking-wider mb-3 flex items-center gap-2">
@@ -330,7 +290,7 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
         {/* Audit Footer */}
         <div className="pt-6 border-t border-slate-800 print:border-slate-300 flex flex-col sm:flex-row justify-between text-[11px] text-slate-500 print:text-slate-600 font-mono">
           <span>Migsun Vilaasa Audit • MoEFCC Form-1A Compliance (86.0 LPCD)</span>
-          <span>AquaPulse Water Intelligence Platform • 20 Flats / 100 Residents</span>
+          <span>AquaPulse Water Intelligence Platform • 120 Separate Flats / {totalOccupants} Residents</span>
         </div>
 
       </div>

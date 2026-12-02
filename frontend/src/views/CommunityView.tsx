@@ -50,8 +50,11 @@ export const CommunityView: React.FC<Props> = () => {
   }, []);
 
   const currentRank = leaderboard.find((l) => l.flat_id === currentFlat.flat_id)?.rank || 1;
-  const percentile = Math.round(((20 - currentRank + 1) / 20) * 100);
+  const percentile = Math.round(((120 - currentRank + 1) / 120) * 100);
   const pctVsPeer = +(((currentFlat.daily_liters - peerAvgDaily) / peerAvgDaily) * 100).toFixed(1);
+  const nuclearTotalL = Math.round(VILAASA_FLATS_LIST.filter(f => f.family_type === 'Nuclear').reduce((a, b) => a + b.daily_liters, 0));
+  const jointTotalL = Math.round(VILAASA_FLATS_LIST.filter(f => f.family_type === 'Joint').reduce((a, b) => a + b.daily_liters, 0));
+  const totalOcc = VILAASA_FLATS_LIST.reduce((a, b) => a + b.occupants, 0);
 
   return (
     <div className="space-y-6">
@@ -98,7 +101,7 @@ export const CommunityView: React.FC<Props> = () => {
             </h2>
 
             <p className="text-xs text-slate-300">
-              Ranked <strong>#{currentRank} of 20</strong> in Migsun Vilaasa Society ({currentFlat.lpcd} LPCD across {currentFlat.occupants} residents).
+              Ranked <strong>#{currentRank} of 120</strong> in Migsun Vilaasa Society ({currentFlat.lpcd} LPCD across {currentFlat.occupants} residents).
             </p>
           </div>
 
@@ -168,24 +171,24 @@ export const CommunityView: React.FC<Props> = () => {
             </div>
 
             <p className="text-xs text-slate-300 mb-5 leading-relaxed">
-              Across <strong>20 flats (100 residents)</strong>, the complex maintains an exact <strong>86.0 LPCD (8,600 L/day)</strong> equilibrium — targeting a further 12% efficiency drop to 76.0 LPCD via dual-flush &amp; aerator retrofits.
+              Across <strong>120 separate flats ({totalOcc} residents)</strong>, the society averages <strong>86.40 LPCD</strong> (86.63 weighted LPCD) — aligned right on the Form-1A 86–87 LPCD benchmark window.
             </p>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-                <span className="text-[10px] text-slate-400 uppercase block">10 Nuclear Flats (40 Occ)</span>
-                <span className="text-lg font-black text-emerald-400 font-mono">3,462 L/day</span>
+                <span className="text-[10px] text-slate-400 uppercase block">Nuclear Flats Total</span>
+                <span className="text-lg font-black text-emerald-400 font-mono">{nuclearTotalL.toLocaleString()} L/day</span>
               </div>
               <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-                <span className="text-[10px] text-slate-400 uppercase block">10 Joint Flats (60 Occ)</span>
-                <span className="text-lg font-black text-cyan-400 font-mono">5,138 L/day</span>
+                <span className="text-[10px] text-slate-400 uppercase block">Joint Flats Total</span>
+                <span className="text-lg font-black text-cyan-400 font-mono">{jointTotalL.toLocaleString()} L/day</span>
               </div>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Total Monitored Flats: 20 Units</span>
-            <span>Total Residents: 100 Persons</span>
+            <span>Total Monitored Flats: 120 Separate Units</span>
+            <span>Total Residents: {totalOcc} Persons</span>
           </div>
         </div>
 
@@ -196,11 +199,11 @@ export const CommunityView: React.FC<Props> = () => {
         <div className="flex items-center gap-2 mb-4">
           <Trophy className="w-4 h-4 text-amber-400" />
           <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-            Migsun Vilaasa 20-Flat Efficiency Leaderboard
+            Migsun Vilaasa 120-Flat Efficiency Leaderboard
           </h3>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-96 overflow-y-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] font-semibold">

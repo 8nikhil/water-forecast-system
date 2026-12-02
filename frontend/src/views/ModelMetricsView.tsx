@@ -144,7 +144,7 @@ export const ModelMetricsView: React.FC = () => {
                 Normalized Feature Weight Ranking ({VILAASA_MODEL_METRICS.algorithm})
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Top drivers across trailing moving averages, Nuclear/Joint family type, flat occupancy, and ambient temperature.
+                Top drivers across trailing moving averages, Nuclear/Joint family type, flat occupancy, and ambient temperature ({VILAASA_MODEL_METRICS.total_flats} flats · {VILAASA_MODEL_METRICS.mean_lpcd} LPCD avg).
               </p>
             </div>
             <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-800 text-slate-300">
@@ -262,7 +262,7 @@ export const ModelMetricsView: React.FC = () => {
               Machine Learning Algorithm Benchmark (Cross-Model Holdout Evaluation)
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Comparative holdout evaluation across 5 regression architectures trained on the 20-Flat / 100-Resident dataset.
+              Comparative holdout evaluation across 5 regression architectures trained on the {VILAASA_MODEL_METRICS.total_flats}-Flat / {VILAASA_MODEL_METRICS.total_residents}-Resident dataset.
             </p>
           </div>
           <span className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">

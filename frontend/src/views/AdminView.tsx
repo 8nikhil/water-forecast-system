@@ -212,7 +212,7 @@ export const AdminView: React.FC = () => {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Migsun Vilaasa Smart Society • Sector ETA-2, Greater Noida (20 Flats · 100 Residents)
+            Migsun Vilaasa Smart Society • Sector ETA-2, Greater Noida (120 Separate Flats · 600 Residents · 86.4 LPCD Avg)
           </p>
         </div>
 
@@ -643,9 +643,9 @@ export const AdminView: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 4: ENROLLED MIGSUN VILAASA FLATS (20 Units / 100 Residents) */}
+        {/* TAB 4: ENROLLED MIGSUN VILAASA FLATS (120 Separate Units / 600 Residents) */}
         {activeTab === 'households' && (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[480px] overflow-y-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] font-sans font-semibold">

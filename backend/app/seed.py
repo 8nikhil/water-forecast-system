@@ -51,46 +51,53 @@ def seed_database():
             )
             db.add(bm)
 
-        print("[Seed] Populating Households...")
-        # Main Demo Resident Household
-        hh1 = Household(
-            name="Elena Rostova's Residence",
-            address="124 Pine Crest Way",
-            district="Green Valley District",
-            occupants=3,
-            property_type="Single-Family Home",
-            has_garden=True,
-            has_pool=False,
-            daily_budget_liters=450.0
+        print("[Seed] Populating 120 Separate Migsun Vilaasa Households & Smart Meters...")
+        baseline_csv = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "../../datasets/processed/migsun_vilaasa_baseline_end_use.csv")
         )
-        # Neighborhood peer 1
-        hh2 = Household(
-            name="The Harrison Residence",
-            address="128 Pine Crest Way",
-            district="Green Valley District",
-            occupants=4,
-            property_type="Single-Family Home",
-            has_garden=True,
-            daily_budget_liters=550.0
-        )
-        # Neighborhood peer 2
-        hh3 = Household(
-            name="The Chen Residence",
-            address="132 Pine Crest Way",
-            district="Green Valley District",
-            occupants=2,
-            property_type="Townhouse",
-            has_garden=False,
-            daily_budget_liters=280.0
-        )
-        db.add_all([hh1, hh2, hh3])
+        seeded_households = []
+        if os.path.exists(baseline_csv):
+            df_120 = pd.read_csv(baseline_csv)
+            for _, r in df_120.iterrows():
+                fid = str(r["Flat_ID"])
+                occ = int(r["Occupants"])
+                ftype = str(r.get("Family_Type", "Nuclear"))
+                daily_target = float(occ * 86.0)
+                seeded_households.append(
+                    Household(
+                        name=f"Flat {fid}",
+                        address=f"Tower {fid.split('-')[0]}, Migsun Vilaasa",
+                        district="Sector ETA-2, Greater Noida",
+                        occupants=occ,
+                        property_type=f"{ftype} Flat",
+                        has_garden=False,
+                        has_pool=False,
+                        daily_budget_liters=daily_target,
+                    )
+                )
+        else:
+            seeded_households = [
+                Household(
+                    name="Flat A-101",
+                    address="Tower A, Migsun Vilaasa",
+                    district="Sector ETA-2, Greater Noida",
+                    occupants=4,
+                    property_type="Nuclear Flat",
+                    has_garden=False,
+                    has_pool=False,
+                    daily_budget_liters=344.0,
+                )
+            ]
+
+        db.add_all(seeded_households)
         db.flush()
+        hh1 = seeded_households[0]
 
         print("[Seed] Populating Users...")
         resident_user = User(
             email="resident@aquapulse.io",
             hashed_password=hash_password("password123"),
-            full_name="Elena Rostova",
+            full_name="Flat A-101 Resident",
             role="resident",
             household_id=hh1.id,
             is_active=True
@@ -98,7 +105,7 @@ def seed_database():
         admin_user = User(
             email="admin@aquapulse.io",
             hashed_password=hash_password("password123"),
-            full_name="Director Marcus Vance",
+            full_name="Migsun Vilaasa Utility Admin",
             role="utility_admin",
             household_id=hh1.id,
             is_active=True
@@ -106,36 +113,26 @@ def seed_database():
         db.add_all([resident_user, admin_user])
         db.flush()
 
-        print("[Seed] Populating Smart Meters...")
-        m1 = SmartMeter(
-            serial_number="MTR-0001-ELE",
-            household_id=hh1.id,
-            meter_model="AquaSense Ultrasonic-500",
-            firmware_version="v3.4.1",
-            status="online",
-            battery_level_pct=96.4,
-            signal_strength_dbm=-65.0
-        )
-        m2 = SmartMeter(
-            serial_number="MTR-0002-HAR",
-            household_id=hh2.id,
-            meter_model="AquaSense Ultrasonic-500",
-            status="online",
-            battery_level_pct=91.0,
-            signal_strength_dbm=-71.0
-        )
-        m3 = SmartMeter(
-            serial_number="MTR-0003-CHE",
-            household_id=hh3.id,
-            meter_model="AquaSense Ultrasonic-400",
-            status="online",
-            battery_level_pct=88.5,
-            signal_strength_dbm=-69.0
-        )
-        db.add_all([m1, m2, m3])
+        print("[Seed] Populating 120 Smart Meters...")
+        meters_batch = []
+        for idx, h in enumerate(seeded_households, start=1):
+            flat_code = h.name.replace("Flat ", "").replace("-", "")
+            meters_batch.append(
+                SmartMeter(
+                    serial_number=f"MTR-{idx:03d}-{flat_code}",
+                    household_id=h.id,
+                    meter_model="AquaSense Ultrasonic-500",
+                    firmware_version="v3.4.1",
+                    status="online",
+                    battery_level_pct=round(88.0 + (idx % 11), 1),
+                    signal_strength_dbm=-65.0 - (idx % 9),
+                )
+            )
+        db.add_all(meters_batch)
         db.flush()
+        m1 = meters_batch[0]
 
-        print("[Seed] Synthesizing 90 days of realistic hourly water telemetry for Elena's household...")
+        print("[Seed] Synthesizing 90 days of realistic hourly water telemetry for Flat A-101...")
         np.random.seed(42)
         random.seed(42)
 

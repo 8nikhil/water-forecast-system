@@ -245,7 +245,7 @@ export const ForecastingView: React.FC<Props> = () => {
                 </span>
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Generates high-precision point predictions, multi-day horizons, and monthly water budgets across 20 Migsun Vilaasa flats (100 residents).
+                Generates high-precision point predictions, multi-day horizons, and monthly water budgets across {VILAASA_MODEL_METRICS.total_flats} Migsun Vilaasa flats ({VILAASA_MODEL_METRICS.total_residents} residents · {VILAASA_MODEL_METRICS.mean_lpcd} LPCD avg).
               </p>
             </div>
           </div>
