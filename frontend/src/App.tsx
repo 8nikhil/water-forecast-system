@@ -27,7 +27,7 @@ import {
   Recommendation,
   ComparisonReport,
 } from './types';
-import { Droplets } from 'lucide-react';
+import { Droplets, ExternalLink } from 'lucide-react';
 
 export function App() {
   const [currentView, setCurrentView] = useState<string>(() => {
@@ -270,16 +270,29 @@ export function App() {
       <footer className="border-t border-slate-900 bg-slate-950 py-8 px-4 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Droplets className="w-4 h-4 text-cyan-400" />
+            <Droplets className="w-4 h-4 text-sky-500" />
             <span className="font-bold text-slate-300">AquaPulse</span>
-            <span>— Water Consumption Forecasting & Conservation Analytics Platform</span>
+            <span>— Migsun Vilaasa Water Monitoring &amp; Forecasting (120 Units)</span>
           </div>
-          <div className="flex items-center gap-4 text-slate-400">
-            <span>Municipal Utility Works</span>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-slate-400">
+            <a
+              href="https://github.com/8nikhil/water-forecast-system"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-slate-100 transition"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>GitHub</span>
+            </a>
             <span>•</span>
-            <span>Residential Water Intelligence</span>
-            <span>•</span>
-            <span>Green Valley District</span>
+            <a
+              href="https://github.com/8nikhil/water-forecast-system/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-100 transition"
+            >
+              Report an Issue
+            </a>
           </div>
         </div>
       </footer>
