@@ -181,10 +181,12 @@ body.dark,
 .theme-light .text-cyan-300 {
   color: #0369a1 !important;
 }
-.theme-light .text-blue-400 {
+.theme-light .text-blue-400,
+.theme-light .text-sky-400 {
   color: #0284c7 !important;
 }
-.theme-light .text-blue-300 {
+.theme-light .text-blue-300,
+.theme-light .text-sky-300 {
   color: #0369a1 !important;
 }
 .theme-light .text-purple-400 {
