@@ -1,24 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, LogIn, UserPlus, Shield, User, AlertCircle, Sparkles } from 'lucide-react';
 import { api } from '../services/api';
 import { User as UserType } from '../types';
 
 interface Props {
   isOpen: boolean;
+  initialMode?: 'login' | 'register';
+  initialRole?: 'resident' | 'utility_admin';
   onClose: () => void;
   onAuthSuccess: (user: UserType) => void;
 }
 
-export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthSuccess }) => {
-  const [isRegister, setIsRegister] = useState<boolean>(false);
+export const AuthModal: React.FC<Props> = ({
+  isOpen,
+  initialMode = 'login',
+  initialRole = 'resident',
+  onClose,
+  onAuthSuccess,
+}) => {
+  const [isRegister, setIsRegister] = useState<boolean>(initialMode === 'register');
+  const [portalRole, setPortalRole] = useState<'resident' | 'utility_admin'>(initialRole);
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [fullName, setFullName] = useState<string>('');
-  const [occupants, setOccupants] = useState<number>(3);
+  const [unitCode, setUnitCode] = useState<string>('A-101');
+  const [occupants, setOccupants] = useState<number>(4);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (isOpen) {
+      setIsRegister(initialMode === 'register');
+      setPortalRole(initialRole);
+      setError(null);
+    }
+  }, [isOpen, initialMode, initialRole]);
+
   if (!isOpen) return null;
+
+  const isAdminPortal = portalRole === 'utility_admin';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,9 +50,12 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthSuccess }) =
           email,
           password,
           full_name: fullName,
-          occupants,
-          address: '142 Cedar Heights',
-          district: 'Green Valley District',
+          role: portalRole,
+          occupants: isAdminPortal ? 1 : occupants,
+          address: isAdminPortal
+            ? 'Migsun Vilaasa Utility Control'
+            : `Tower ${unitCode.replace('-', ' ')}, Migsun Vilaasa`,
+          district: 'Sector ETA-2, Greater Noida',
         });
         onAuthSuccess(res.user);
         onClose();
@@ -72,42 +95,100 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthSuccess }) =
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-            {isRegister ? <UserPlus className="w-6 h-6" /> : <LogIn className="w-6 h-6" />}
+        <div className="flex items-center gap-3 mb-5">
+          <div className={`p-2.5 rounded-xl border ${
+            isAdminPortal
+              ? 'bg-purple-500/10 border-purple-500/25 text-purple-400'
+              : 'bg-cyan-500/10 border-cyan-500/25 text-cyan-400'
+          }`}>
+            {isRegister ? <UserPlus className="w-5 h-5" /> : <LogIn className="w-5 h-5" />}
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white">
-              {isRegister ? 'Create Resident Account' : 'Sign In to AquaPulse'}
+            <h3 className="text-lg font-bold text-white">
+              {isRegister
+                ? isAdminPortal ? 'Create Admin Account' : 'Create Resident Account'
+                : isAdminPortal ? 'Utility Admin Sign In' : 'Resident Portal Sign In'}
             </h3>
-            <p className="text-xs text-slate-400">Intelligent Water Consumption Forecasting System</p>
+            <p className="text-xs text-slate-400">Migsun Vilaasa Water Forecasting &amp; Monitoring</p>
           </div>
         </div>
 
-        {/* Quick Demo Login Buttons */}
-        <div className="mb-6 p-3.5 bg-gradient-to-r from-cyan-950/40 via-blue-950/40 to-slate-900 border border-cyan-800/40 rounded-xl">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-300 uppercase tracking-wider mb-2.5">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Instant Demo Evaluation</span>
+        {/* Portal Section Switcher: Resident vs Admin */}
+        <div className="grid grid-cols-2 gap-2 p-1 mb-4 bg-slate-950 border border-slate-800 rounded-xl">
+          <button
+            type="button"
+            onClick={() => { setPortalRole('resident'); setError(null); }}
+            className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+              !isAdminPortal
+                ? 'bg-cyan-600 text-white shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <User className="w-3.5 h-3.5" />
+            <span>Residential</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setPortalRole('utility_admin'); setError(null); }}
+            className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+              isAdminPortal
+                ? 'bg-purple-600 text-white shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Shield className="w-3.5 h-3.5" />
+            <span>Admin Section</span>
+          </button>
+        </div>
+
+        {/* Sign In / Sign Up Tabs */}
+        <div className="grid grid-cols-2 gap-2 p-1 mb-4 bg-slate-950 border border-slate-800 rounded-xl">
+          <button
+            type="button"
+            onClick={() => { setIsRegister(false); setError(null); }}
+            className={`py-1.5 text-xs font-semibold rounded-lg transition ${
+              !isRegister ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Log In
+          </button>
+          <button
+            type="button"
+            onClick={() => { setIsRegister(true); setError(null); }}
+            className={`py-1.5 text-xs font-semibold rounded-lg transition ${
+              isRegister ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Sign Up
+          </button>
+        </div>
+
+        {/* Instant Sectional Demo Access */}
+        <div className="mb-4 p-3 bg-slate-950 border border-slate-800 rounded-xl">
+          <div className="flex items-center justify-between mb-2">
+            <span className="flex items-center gap-1.5 text-[11px] font-semibold text-cyan-400 uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Instant Sectional Access</span>
+            </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               disabled={loading}
               onClick={() => handleDemoLogin('resident')}
-              className="px-3 py-2 text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-lg transition flex items-center justify-center gap-1.5"
+              className="px-3 py-1.5 text-xs font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-lg transition flex items-center justify-center gap-1.5"
             >
               <User className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Resident Demo</span>
+              <span>Resident Login</span>
             </button>
             <button
               type="button"
               disabled={loading}
               onClick={() => handleDemoLogin('utility_admin')}
-              className="px-3 py-2 text-xs font-medium bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-lg transition flex items-center justify-center gap-1.5"
+              className="px-3 py-1.5 text-xs font-semibold bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-lg transition flex items-center justify-center gap-1.5"
             >
               <Shield className="w-3.5 h-3.5 text-purple-400" />
-              <span>Utility Admin Demo</span>
+              <span>Admin Login</span>
             </button>
           </div>
         </div>
@@ -119,11 +200,11 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthSuccess }) =
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-3">
           {isRegister && (
             <>
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
                   Full Name
                 </label>
                 <input
@@ -131,29 +212,45 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthSuccess }) =
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Jordan Smith"
-                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-750 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500"
+                  placeholder={isAdminPortal ? 'e.g. Estate Utility Manager' : 'e.g. Tower A 101 Resident'}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
-                  Household Occupants
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="12"
-                  value={occupants}
-                  onChange={(e) => setOccupants(parseInt(e.target.value) || 3)}
-                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-750 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500"
-                />
-              </div>
+              {!isAdminPortal && (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      Tower &amp; Unit
+                    </label>
+                    <input
+                      type="text"
+                      value={unitCode}
+                      onChange={(e) => setUnitCode(e.target.value)}
+                      placeholder="A-101"
+                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      Occupants
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="12"
+                      value={occupants}
+                      onChange={(e) => setOccupants(parseInt(e.target.value) || 4)}
+                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                </div>
+              )}
             </>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
               Email Address
             </label>
             <input
@@ -161,13 +258,13 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthSuccess }) =
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="resident@aquapulse.io"
-              className="w-full px-3.5 py-2 bg-slate-950 border border-slate-750 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500"
+              placeholder={isAdminPortal ? 'admin@aquapulse.io' : 'resident@aquapulse.io'}
+              className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider mb-1">
               Password
             </label>
             <input
@@ -176,30 +273,26 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthSuccess }) =
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3.5 py-2 bg-slate-950 border border-slate-750 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500"
+              className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-500"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-2.5 text-sm font-semibold bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl shadow-lg shadow-cyan-600/30 transition disabled:opacity-50"
+            className={`w-full mt-2 py-2.5 text-sm font-semibold text-white rounded-xl shadow-lg transition disabled:opacity-50 ${
+              isAdminPortal
+                ? 'bg-purple-600 hover:bg-purple-500 shadow-purple-600/25'
+                : 'bg-cyan-600 hover:bg-cyan-500 shadow-cyan-600/25'
+            }`}
           >
-            {loading ? 'Processing...' : isRegister ? 'Create Resident Account' : 'Sign In'}
+            {loading
+              ? 'Processing...'
+              : isRegister
+                ? isAdminPortal ? 'Sign Up as Admin' : 'Sign Up as Resident'
+                : isAdminPortal ? 'Log In to Admin Section' : 'Log In to Residential'}
           </button>
         </form>
-
-        <div className="mt-4 text-center">
-          <button
-            type="button"
-            onClick={() => { setIsRegister(!isRegister); setError(null); }}
-            className="text-xs text-slate-400 hover:text-cyan-400 transition"
-          >
-            {isRegister
-              ? 'Already registered? Sign in here'
-              : "Don't have an account? Register a new residence"}
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -67,6 +67,17 @@ export function App() {
   const [simulatorModalOpen, setSimulatorModalOpen] = useState<boolean>(false);
   const [csvModalOpen, setCsvModalOpen] = useState<boolean>(false);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+  const [authModalRole, setAuthModalRole] = useState<'resident' | 'utility_admin'>('resident');
+
+  const openAuthModal = (
+    mode: 'login' | 'register' = 'login',
+    role: 'resident' | 'utility_admin' = 'resident'
+  ) => {
+    setAuthModalMode(mode);
+    setAuthModalRole(role);
+    setAuthModalOpen(true);
+  };
 
   // Initial load
   useEffect(() => {
@@ -185,7 +196,7 @@ export function App() {
         currentUser={currentUser}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onOpenAuth={() => setAuthModalOpen(true)}
+        onOpenAuth={openAuthModal}
         onOpenManualReading={() => setManualModalOpen(true)}
         onOpenSimulator={() => setSimulatorModalOpen(true)}
         onLogout={handleLogout}
@@ -305,6 +316,8 @@ export function App() {
 
       <AuthModal
         isOpen={authModalOpen}
+        initialMode={authModalMode}
+        initialRole={authModalRole}
         onClose={() => setAuthModalOpen(false)}
         onAuthSuccess={(user) => {
           setCurrentUser(user);
