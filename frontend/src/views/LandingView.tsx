@@ -1004,27 +1004,24 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
           7. READY TO TRANSFORM YOUR WATER NETWORK? (Humanized CTA Banner)
           ========================================================================= */}
       <section className="max-w-5xl mx-auto px-4 text-center">
-        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-blue-600 via-sky-600 to-cyan-600 text-white shadow-lg space-y-6 relative overflow-hidden">
+        <div className="p-8 sm:p-12 rounded-3xl bg-slate-900 border border-slate-800 shadow-sm space-y-6 relative overflow-hidden">
           <div className="max-w-2xl mx-auto relative z-10 space-y-4">
-            <h2 
-              style={{ color: '#ffffff' }} 
-              className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white !text-white cta-white-heading drop-shadow-sm"
-            >
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-100">
               Ready to Make Every Drop Count?
             </h2>
-            <p className="text-sm sm:text-base text-blue-50 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
               Inspect live tower consumption averages, run Ridge demand scenarios, and audit building conservation targets across Migsun Vilaasa.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={() => onExploreApp('resident')}
-                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-sm shadow-sm transition"
+                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition"
               >
                 Open Live Monitoring
               </button>
               <button
                 onClick={() => navigateTo('forecasting')}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-700/60 hover:bg-blue-700/90 text-white font-semibold text-sm border border-blue-400/40 transition"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm border border-slate-700 transition"
               >
                 Run 30-Day Demand Forecast
               </button>
