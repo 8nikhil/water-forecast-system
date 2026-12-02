@@ -311,18 +311,24 @@ export const Navbar: React.FC<Props> = ({
 
         {/* Sliding Drawer Panel */}
         <aside
-          className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] border-r shadow-2xl flex flex-col transform transition-transform duration-300 ease-out backdrop-blur-xl ${
+          className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] flex flex-col transform transition-transform duration-300 ease-out backdrop-blur-xl ${
             drawerOpen ? 'translate-x-0' : '-translate-x-full'
           } ${
             theme === 'light'
-              ? 'bg-white/95 border-slate-200/90 text-slate-900'
-              : 'bg-[#212733]/96 border-[#343f54] text-slate-100'
+              ? 'bg-white/95 text-slate-900 shadow-[8px_0_30px_rgba(15,23,42,0.08)]'
+              : 'bg-[#212733]/96 text-slate-100 shadow-[10px_0_36px_rgba(0,0,0,0.38)]'
           }`}
         >
           {/* Drawer Header */}
-          <div className={`flex items-center justify-between px-5 h-16 border-b shrink-0 ${
-            theme === 'light' ? 'border-slate-200/80' : 'border-[#343f54]'
-          }`}>
+          <div
+            style={{
+              borderBottom:
+                theme === 'light'
+                  ? '1px solid rgba(15, 23, 42, 0.06)'
+                  : '1px solid rgba(255, 255, 255, 0.06)',
+            }}
+            className="flex items-center justify-between px-4 mx-1 h-16 shrink-0"
+          >
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-600 via-cyan-500 to-sky-400 p-0.5 flex items-center justify-center shadow-sm">
                 <div className={`w-full h-full rounded-[9px] flex items-center justify-center ${
@@ -418,7 +424,15 @@ export const Navbar: React.FC<Props> = ({
           </div>
 
           {/* Drawer Footer Controls */}
-          <div className="p-3 border-t border-slate-800 space-y-2.5 shrink-0">
+          <div
+            style={{
+              borderTop:
+                theme === 'light'
+                  ? '1px solid rgba(15, 23, 42, 0.06)'
+                  : '1px solid rgba(255, 255, 255, 0.06)',
+            }}
+            className="p-3 mx-1 space-y-2.5 shrink-0"
+          >
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => { onOpenSimulator(); setDrawerOpen(false); }}
