@@ -3,9 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  html,
   body {
     @apply antialiased min-h-screen selection:bg-cyan-500 selection:text-white;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
@@ -514,11 +517,27 @@ body.dark,
 }
 
 /* ========================================================
-   PLUS JAKARTA SANS / INTER TYPOGRAPHY & SCENIC HERO STYLES
-   Inspired by Open-Meteo & Flowless second image
+   CLEAN STANDARD TYPOGRAPHY (Inter + System UI + Tabular Numerals)
    ======================================================== */
 body {
-  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Use crisp tabular sans-serif numerals across metrics & tables instead of typewriter monospace */
+.font-mono {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep oversized headings and KPI numbers refined & editorial (600–700 instead of heavy 800–900) */
+.font-black {
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+}
+
+.font-extrabold {
+  font-weight: 600 !important;
+  letter-spacing: -0.015em;
 }
 
 .scenic-text-shadow {
