@@ -18,6 +18,23 @@ from .auth.security import hash_password
 from .ml.forecasting import WaterForecastingPipeline
 from .config import settings
 
+def _ensure_nikhil_admin(db: Session, household_id: int) -> None:
+    """Idempotently ensure Nikhil's dedicated utility admin account exists."""
+    existing = db.query(User).filter(User.email == "nikhil.admin@aquapulse.io").first()
+    if existing:
+        return
+    nikhil_admin = User(
+        email="nikhil.admin@aquapulse.io",
+        hashed_password=hash_password("Nikhil@2026"),
+        full_name="NIKHIL",
+        role="utility_admin",
+        household_id=household_id,
+        is_active=True,
+    )
+    db.add(nikhil_admin)
+    db.commit()
+
+
 def seed_database():
     print("[Seed] Creating database tables if not exist...")
     Base.metadata.create_all(bind=engine)
@@ -27,6 +44,7 @@ def seed_database():
         # Check if already seeded
         existing_admin = db.query(User).filter(User.email == "admin@aquapulse.io").first()
         if existing_admin:
+            _ensure_nikhil_admin(db, existing_admin.household_id)
             print("[Seed] Database already seeded. Skipping initial seed.")
             return
 
@@ -110,13 +128,21 @@ def seed_database():
             household_id=hh1.id,
             is_active=True
         )
-        db.add_all([resident_user, admin_user])
+        nikhil_admin = User(
+            email="nikhil.admin@aquapulse.io",
+            hashed_password=hash_password("Nikhil@2026"),
+            full_name="NIKHIL",
+            role="utility_admin",
+            household_id=hh1.id,
+            is_active=True
+        )
+        db.add_all([resident_user, admin_user, nikhil_admin])
         db.flush()
 
         print("[Seed] Populating 120 Smart Meters...")
         meters_batch = []
         for idx, h in enumerate(seeded_households, start=1):
-            flat_code = h.name.replace("Flat ", "").replace("-", "")
+            flat_code = h.name.replace("Tower ", "").replace("Flat ", "").replace(" ", "").replace("-", "")
             meters_batch.append(
                 SmartMeter(
                     serial_number=f"MTR-{idx:03d}-{flat_code}",
