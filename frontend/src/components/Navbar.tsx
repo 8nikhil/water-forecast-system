@@ -313,13 +313,13 @@ export const Navbar: React.FC<Props> = ({
         <aside
           style={{
             backgroundColor:
-              theme === 'light' ? 'rgba(255, 255, 255, 0.76)' : 'rgba(30, 37, 50, 0.74)',
+              theme === 'light' ? 'rgba(255, 255, 255, 0.78)' : 'rgba(28, 28, 33, 0.82)',
             backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
             border:
               theme === 'light'
                 ? '1px solid rgba(255, 255, 255, 0.85)'
-                : '1px solid rgba(255, 255, 255, 0.08)',
+                : '1px solid rgba(255, 255, 255, 0.11)',
           }}
           className={`fixed top-2.5 bottom-2.5 left-2.5 w-72 max-w-[calc(100vw-1.25rem)] rounded-2xl flex flex-col transform transition-all duration-300 ease-out overflow-hidden ${
             drawerOpen ? 'translate-x-0 opacity-100' : '-translate-x-[110%] opacity-0'
@@ -342,7 +342,7 @@ export const Navbar: React.FC<Props> = ({
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-600 via-cyan-500 to-sky-400 p-0.5 flex items-center justify-center shadow-sm">
                 <div className={`w-full h-full rounded-[9px] flex items-center justify-center ${
-                  theme === 'light' ? 'bg-white' : 'bg-[#1a202c]'
+                  theme === 'light' ? 'bg-white' : 'bg-[#18181c]'
                 }`}>
                   <Droplets className="w-4 h-4 text-sky-400" />
                 </div>
@@ -364,7 +364,7 @@ export const Navbar: React.FC<Props> = ({
               className={`p-1.5 rounded-lg transition ${
                 theme === 'light'
                   ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
-                  : 'text-slate-300 hover:text-white hover:bg-[#2d3647]'
+                  : 'text-zinc-300 hover:text-white hover:bg-[#2c2c34]'
               }`}
             >
               <X className="w-4 h-4" />
@@ -390,10 +390,10 @@ export const Navbar: React.FC<Props> = ({
                     isActive
                       ? theme === 'light'
                         ? 'bg-sky-50 text-sky-700 font-semibold shadow-[inset_3px_0_0_#0284c7]'
-                        : 'bg-sky-400/15 text-sky-200 font-semibold shadow-[inset_3px_0_0_#79bef5]'
+                        : 'bg-sky-500/20 text-white font-semibold shadow-[inset_3px_0_0_#38bdf8]'
                       : theme === 'light'
                         ? 'bg-transparent text-slate-600 font-medium hover:bg-slate-100/90 hover:text-slate-900'
-                        : 'bg-transparent text-slate-200 font-medium hover:bg-[#2b3446] hover:text-white'
+                        : 'bg-transparent text-zinc-200 font-medium hover:bg-[#2a2a32] hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
