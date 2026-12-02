@@ -300,10 +300,10 @@ export const Navbar: React.FC<Props> = ({
         }`}
         aria-hidden={!drawerOpen}
       >
-        {/* Backdrop */}
+        {/* Transparent click-to-dismiss backdrop */}
         <div
           onClick={() => setDrawerOpen(false)}
-          className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+          className="fixed inset-0 bg-transparent"
         />
 
         {/* Sliding Drawer Panel */}
@@ -313,7 +313,7 @@ export const Navbar: React.FC<Props> = ({
           }`}
         >
           {/* Drawer Header */}
-          <div className="flex items-center justify-between px-4 h-16 border-b border-slate-800 shrink-0">
+          <div className="flex items-center justify-between px-4 h-14 border-b border-slate-800 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-600 via-sky-500 to-blue-400 p-0.5 flex items-center justify-center">
                 <div className="w-full h-full bg-slate-950 rounded-[6px] flex items-center justify-center">
@@ -337,7 +337,7 @@ export const Navbar: React.FC<Props> = ({
           </div>
 
           {/* Section List */}
-          <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+          <div className="flex-1 overflow-y-auto px-3 py-2.5 space-y-0.5">
             <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Platform Sections
             </p>
@@ -348,7 +348,7 @@ export const Navbar: React.FC<Props> = ({
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
-                  className={`w-full px-3 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between transition ${
+                  className={`w-full px-3 py-2 rounded-xl text-[13px] font-medium flex items-center justify-between transition ${
                     isActive
                       ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800/80 border border-transparent'
