@@ -300,23 +300,33 @@ export const Navbar: React.FC<Props> = ({
         }`}
         aria-hidden={!drawerOpen}
       >
-        {/* Semi-transparent lightly blurred backdrop */}
+        {/* Lightly blurred translucent overlay */}
         <div
           onClick={() => setDrawerOpen(false)}
           style={{
-            backgroundColor: theme === 'dark' ? 'rgba(2, 6, 23, 0.30)' : 'rgba(15, 23, 42, 0.08)',
+            backgroundColor: theme === 'dark' ? 'rgba(10, 14, 22, 0.22)' : 'rgba(15, 23, 42, 0.05)',
           }}
-          className="fixed inset-0 backdrop-blur-[3px]"
+          className="fixed inset-0 backdrop-blur-[2px]"
         />
 
-        {/* Sliding Drawer Panel */}
+        {/* Floating Glass Drawer Panel */}
         <aside
-          className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] flex flex-col transform transition-transform duration-300 ease-out backdrop-blur-xl ${
-            drawerOpen ? 'translate-x-0' : '-translate-x-full'
+          style={{
+            backgroundColor:
+              theme === 'light' ? 'rgba(255, 255, 255, 0.76)' : 'rgba(30, 37, 50, 0.74)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            border:
+              theme === 'light'
+                ? '1px solid rgba(255, 255, 255, 0.85)'
+                : '1px solid rgba(255, 255, 255, 0.08)',
+          }}
+          className={`fixed top-2.5 bottom-2.5 left-2.5 w-72 max-w-[calc(100vw-1.25rem)] rounded-2xl flex flex-col transform transition-all duration-300 ease-out overflow-hidden ${
+            drawerOpen ? 'translate-x-0 opacity-100' : '-translate-x-[110%] opacity-0'
           } ${
             theme === 'light'
-              ? 'bg-white/95 text-slate-900 shadow-[8px_0_30px_rgba(15,23,42,0.08)]'
-              : 'bg-[#212733]/96 text-slate-100 shadow-[10px_0_36px_rgba(0,0,0,0.38)]'
+              ? 'text-slate-900 shadow-[0_16px_44px_rgba(15,23,42,0.12)]'
+              : 'text-slate-100 shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
           }`}
         >
           {/* Drawer Header */}
