@@ -23,12 +23,15 @@ import {
 import {
   VILAASA_MODEL_METRICS,
   VILAASA_MODEL_BENCHMARKS,
-  VILAASA_TOP_FEATURES
+  VILAASA_TOP_FEATURES,
+  formatTowerLabel
 } from '../data/migsunVilaasaData';
 
 export const ModelMetricsView: React.FC = () => {
   const topFeatures = VILAASA_TOP_FEATURES.slice(0, 10).map((f) => ({
-    name: f.feature.replace('Family_Type_', 'Family: ').replace('Flat_ID_', 'Flat '),
+    name: f.feature.startsWith('Flat_ID_')
+      ? formatTowerLabel(f.feature.replace('Flat_ID_', ''))
+      : f.feature.replace('Family_Type_', 'Family: '),
     pct: Number((f.importance * 100).toFixed(2)),
     category: f.category || 'Predictive Dimension'
   }));

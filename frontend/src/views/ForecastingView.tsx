@@ -41,7 +41,8 @@ import {
   VILAASA_FLAT_TIMESERIES,
   VILAASA_MODEL_METRICS,
   VilaasaFlat,
-  FlatTimeseriesPoint
+  FlatTimeseriesPoint,
+  formatTowerLabel
 } from '../data/migsunVilaasaData';
 
 interface Props {
@@ -251,10 +252,10 @@ export const ForecastingView: React.FC<Props> = () => {
           </div>
         </div>
 
-        {/* Global Flat Selector */}
+        {/* Global Tower Unit Selector */}
         <div className="flex items-center gap-3 self-start md:self-center bg-slate-950/80 p-1.5 px-3 rounded-2xl border border-slate-800">
           <Home className="w-4 h-4 text-cyan-400" />
-          <span className="text-xs text-slate-400 font-medium">Target Flat / Unit:</span>
+          <span className="text-xs text-slate-400 font-medium">Target Unit:</span>
           <select
             value={selectedFlatId}
             onChange={(e) => setSelectedFlatId(e.target.value)}
@@ -262,7 +263,7 @@ export const ForecastingView: React.FC<Props> = () => {
           >
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ - {f.tier})
+                {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ - {f.tier})
               </option>
             ))}
           </select>
@@ -438,7 +439,7 @@ export const ForecastingView: React.FC<Props> = () => {
                     </span>
                   </div>
                   <h3 className="text-lg font-extrabold text-white mt-1">
-                    Flat {selectedFlatId} ({currentFlat.family_type} · {currentFlat.occupants} Occupants)
+                    {formatTowerLabel(selectedFlatId)} ({currentFlat.family_type} · {currentFlat.occupants} Occupants)
                   </h3>
                 </div>
 
@@ -522,7 +523,7 @@ export const ForecastingView: React.FC<Props> = () => {
                 <TrendingUp className="w-5 h-5 text-cyan-400" />
                 Recursive Multi-Day Forecast Horizon ({horizonDays} Days) —{' '}
                 <span className="text-cyan-400">
-                  Flat {selectedFlatId}
+                  {formatTowerLabel(selectedFlatId)}
                 </span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -665,7 +666,7 @@ export const ForecastingView: React.FC<Props> = () => {
                 <Layers className="w-5 h-5 text-cyan-400" />
                 Calendar Month Water Budget & Planning —{' '}
                 <span className="text-cyan-400">
-                  Flat {selectedFlatId}
+                  {formatTowerLabel(selectedFlatId)}
                 </span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -851,7 +852,7 @@ export const ForecastingView: React.FC<Props> = () => {
             </div>
 
             <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
-              <span>Conservation path active for Flat {selectedFlatId}</span>
+              <span>Conservation path active for {formatTowerLabel(selectedFlatId)}</span>
               <span className="text-emerald-400 font-bold">Optimal Household Conservation Plan</span>
             </div>
           </div>

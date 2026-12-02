@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { AnomalyEvent } from '../types';
 import { api } from '../services/api';
-import { VILAASA_FLATS_LIST, VILAASA_FLAT_TIMESERIES } from '../data/migsunVilaasaData';
+import { VILAASA_FLATS_LIST, VILAASA_FLAT_TIMESERIES, formatTowerLabel } from '../data/migsunVilaasaData';
 
 interface Props {
   anomalies: AnomalyEvent[];
@@ -66,7 +66,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
             date: pt.date,
             severity: isCritical ? 'critical' : 'high',
             anomaly_type: isCritical ? 'excess_lpcd_surge' : 'weekend_peak_draw',
-            description: `Flat ${flat.flat_id} (${flat.family_type} · ${flat.occupants} Occ) recorded ${pt.actual_liters} L (${pt.lpcd} LPCD) on ${pt.short_date} (${pt.notes})`,
+            description: `${formatTowerLabel(flat.flat_id)} (${flat.family_type} · ${flat.occupants} Occ) recorded ${pt.actual_liters} L (${pt.lpcd} LPCD) on ${pt.short_date} (${pt.notes})`,
             root_cause: pt.leak_flag === 1
               ? 'Continuous high draw (>103 LPCD) suggesting unclosed valve, cistern flapper trickle, or peak guest load.'
               : `Daily draw exceeded 86.0 LPCD Form-1A threshold by ${excessL} L/day.`,
@@ -156,7 +156,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
               </span>
             ) : (
               <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                Flat {selectedFlatFilter} Normal
+                {formatTowerLabel(selectedFlatFilter)} Normal
               </span>
             )}
           </div>
@@ -175,7 +175,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
             >
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                  Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ)
+                  {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ)
                 </option>
               ))}
             </select>
@@ -293,7 +293,7 @@ export const AnomaliesView: React.FC<Props> = ({ anomalies, onRefresh }) => {
                       </span>
 
                       <span className="px-2 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-950 rounded border border-slate-800">
-                        Flat {anomaly.flat_id} · {anomaly.anomaly_type.replace(/_/g, ' ')}
+                        {formatTowerLabel(anomaly.flat_id)} · {anomaly.anomaly_type.replace(/_/g, ' ')}
                       </span>
 
                       <span className="text-xs text-slate-400">Date: {anomaly.date}</span>

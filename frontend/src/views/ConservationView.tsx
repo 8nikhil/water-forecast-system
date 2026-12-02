@@ -31,7 +31,8 @@ import {
   VILAASA_FLATS_LIST,
   VILAASA_FLAT_TIMESERIES,
   VILAASA_MODEL_METRICS,
-  VilaasaFlat
+  VilaasaFlat,
+  formatTowerLabel
 } from '../data/migsunVilaasaData';
 
 export const ConservationView: React.FC = () => {
@@ -80,7 +81,7 @@ export const ConservationView: React.FC = () => {
           date: d.date,
           severity: isHigh ? 'critical' : 'high',
           anomaly_type: d.lpcd > 95 ? 'over_target_surge' : 'weekend_peak_draw',
-          description: `Flat ${selectedFlatId} reached ${d.actual_liters} L (${d.lpcd} LPCD), exceeding the 86.0 LPCD Form-1A threshold by ${d.excess_liters} L.`,
+          description: `${formatTowerLabel(selectedFlatId)} reached ${d.actual_liters} L (${d.lpcd} LPCD), exceeding the 86.0 LPCD Form-1A threshold by ${d.excess_liters} L.`,
           recommended_action: d.excess_liters > 20
             ? 'Inspect toilet flapper seals and restrict continuous shower flow via 3-star aerator check.'
             : 'Balance laundry cycles evenly across weekdays to eliminate weekend surge peaks.'
@@ -180,7 +181,7 @@ export const ConservationView: React.FC = () => {
             >
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                  Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ · {f.lpcd} LPCD)
+                  {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ · {f.lpcd} LPCD)
                 </option>
               ))}
             </select>
@@ -278,7 +279,7 @@ export const ConservationView: React.FC = () => {
             </p>
           </div>
           <span className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300">
-            Flat {selectedFlatId} ({currentFlat.family_type})
+            {formatTowerLabel(selectedFlatId)} ({currentFlat.family_type})
           </span>
         </div>
 
@@ -548,7 +549,7 @@ export const ConservationView: React.FC = () => {
                     item.flat_id === selectedFlatId ? 'bg-cyan-500/10 font-bold text-white' : 'text-slate-300'
                   }`}
                 >
-                  <td className="py-3 px-4 font-semibold text-white">Flat {item.flat_id}</td>
+                  <td className="py-3 px-4 font-semibold text-white">{formatTowerLabel(item.flat_id)}</td>
                   <td className="py-3 px-4">{item.family_type}</td>
                   <td className="py-3 px-4">{item.occupants}</td>
                   <td className="py-3 px-4 font-mono">{item.daily_liters.toLocaleString()} L/d</td>

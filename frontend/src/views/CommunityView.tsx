@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Users, Award, Target, Trophy, Home } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from 'recharts';
 import { ComparisonReport } from '../types';
-import { VILAASA_FLATS_LIST } from '../data/migsunVilaasaData';
+import { VILAASA_FLATS_LIST, formatTowerLabel } from '../data/migsunVilaasaData';
 
 interface Props {
   initialComparison: ComparisonReport | null;
@@ -28,7 +28,7 @@ export const CommunityView: React.FC<Props> = () => {
   const highDaily = +(currentFlat.occupants * 91.5).toFixed(1);
 
   const chartData = [
-    { name: `Flat ${currentFlat.flat_id}`, liters: currentFlat.daily_liters, fill: '#0ea5e9' },
+    { name: formatTowerLabel(currentFlat.flat_id), liters: currentFlat.daily_liters, fill: '#0ea5e9' },
     { name: 'Efficient (80 LPCD)', liters: efficientDaily, fill: '#10b981' },
     { name: 'Form-1A Cap (86 LPCD)', liters: form1aDaily, fill: '#22d3ee' },
     { name: `${currentFlat.family_type} Peer Avg`, liters: peerAvgDaily, fill: '#64748b' },
@@ -67,7 +67,7 @@ export const CommunityView: React.FC<Props> = () => {
             <h1 className="text-xl font-bold text-white">Household &amp; Society Peer Comparisons</h1>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Benchmarking Flat {currentFlat.flat_id} against {currentFlat.family_type} households ({currentFlat.occupants} residents) in Migsun Vilaasa
+            Benchmarking {formatTowerLabel(currentFlat.flat_id)} against {currentFlat.family_type} households ({currentFlat.occupants} residents) in Migsun Vilaasa
           </p>
         </div>
 
@@ -80,7 +80,7 @@ export const CommunityView: React.FC<Props> = () => {
           >
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ)
+                {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ)
               </option>
             ))}
           </select>
@@ -97,7 +97,7 @@ export const CommunityView: React.FC<Props> = () => {
             </div>
 
             <h2 className="text-2xl font-black text-white">
-              Flat {currentFlat.flat_id} consumes {Math.abs(pctVsPeer)}% {pctVsPeer <= 0 ? 'less' : 'more'} water than {currentFlat.family_type} peer flats.
+              {formatTowerLabel(currentFlat.flat_id)} consumes {Math.abs(pctVsPeer)}% {pctVsPeer <= 0 ? 'less' : 'more'} water than {currentFlat.family_type} peer units.
             </h2>
 
             <p className="text-xs text-slate-300">
@@ -208,7 +208,7 @@ export const CommunityView: React.FC<Props> = () => {
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] font-semibold">
                 <th className="py-2.5 px-3">Rank</th>
-                <th className="py-2.5 px-3">Flat Number</th>
+                <th className="py-2.5 px-3">Unit / Tower</th>
                 <th className="py-2.5 px-3">Family Type</th>
                 <th className="py-2.5 px-3">Residents</th>
                 <th className="py-2.5 px-3">LPCD</th>
@@ -227,7 +227,7 @@ export const CommunityView: React.FC<Props> = () => {
                 >
                   <td className="py-3 px-3 font-bold text-white">#{item.rank}</td>
                   <td className="py-3 px-3 font-sans font-medium text-slate-200">
-                    Flat {item.flat_id} {item.flat_id === currentFlat.flat_id && <span className="text-[10px] text-cyan-400 font-bold ml-1">(Selected)</span>}
+                    {formatTowerLabel(item.flat_id)} {item.flat_id === currentFlat.flat_id && <span className="text-[10px] text-cyan-400 font-bold ml-1">(Selected)</span>}
                   </td>
                   <td className="py-3 px-3 font-sans text-slate-300">{item.family_type}</td>
                   <td className="py-3 px-3 text-slate-300">{item.occupants}</td>

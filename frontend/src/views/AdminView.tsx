@@ -34,7 +34,7 @@ import {
   DatasetUploadResult
 } from '../types';
 import { api } from '../services/api';
-import { VILAASA_FLATS_LIST } from '../data/migsunVilaasaData';
+import { VILAASA_FLATS_LIST, formatTowerLabel } from '../data/migsunVilaasaData';
 
 export const AdminView: React.FC = () => {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
@@ -649,7 +649,7 @@ export const AdminView: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] font-sans font-semibold">
-                  <th className="py-2.5 px-3">Flat Number</th>
+                  <th className="py-2.5 px-3">Unit / Tower</th>
                   <th className="py-2.5 px-3">Location</th>
                   <th className="py-2.5 px-3">Residents</th>
                   <th className="py-2.5 px-3">Family Type</th>
@@ -661,7 +661,7 @@ export const AdminView: React.FC = () => {
               <tbody className="divide-y divide-slate-800/60">
                 {VILAASA_FLATS_LIST.map((f) => (
                   <tr key={f.flat_id} className="hover:bg-slate-800/30 transition">
-                    <td className="py-3 px-3 font-bold text-white">Flat {f.flat_id}</td>
+                    <td className="py-3 px-3 font-bold text-white">{formatTowerLabel(f.flat_id)}</td>
                     <td className="py-3 px-3 text-slate-300">
                       <div>Migsun Vilaasa</div>
                       <div className="text-[10px] text-slate-500">Sector ETA-2, Greater Noida</div>

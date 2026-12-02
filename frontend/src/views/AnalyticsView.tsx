@@ -40,7 +40,8 @@ import {
   VILAASA_FLAT_TIMESERIES,
   VILAASA_MODEL_METRICS,
   VilaasaFlat,
-  FlatTimeseriesPoint
+  FlatTimeseriesPoint,
+  formatTowerLabel
 } from '../data/migsunVilaasaData';
 
 interface Props {
@@ -188,7 +189,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
             >
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                  Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ - {f.tier})
+                  {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ - {f.tier})
                 </option>
               ))}
             </select>
@@ -298,7 +299,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                   <span>
                     Daily Water Demand & AI Model Telemetry (Last {horizonDays} Days) —{' '}
                     <span className="text-cyan-400">
-                      Flat {selectedFlatId}
+                      {formatTowerLabel(selectedFlatId)}
                     </span>
                   </span>
                 </h2>
@@ -423,7 +424,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                 <span>Tower {selectedTower} Comparative Daily Demand (30 Flats in Tower {selectedTower})</span>
               </h2>
               <p className="text-xs text-slate-400 mb-3">
-                Showing all 30 units in Tower {selectedTower} out of 120 flats (Flat {selectedFlatId} highlighted in cyan).
+                Showing all 30 units in Tower {selectedTower} out of 120 units ({formatTowerLabel(selectedFlatId)} highlighted in cyan).
               </p>
               <div className="h-64 w-full overflow-y-auto pr-1">
                 <div style={{ height: 680 }}>
@@ -435,7 +436,14 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
                       <XAxis type="number" unit=" L" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                      <YAxis dataKey="flat_id" type="category" tick={{ fill: '#e2e8f0', fontSize: 10 }} width={48} interval={0} />
+                      <YAxis
+                        dataKey="flat_id"
+                        type="category"
+                        tick={{ fill: '#e2e8f0', fontSize: 10 }}
+                        tickFormatter={(val) => formatTowerLabel(String(val))}
+                        width={88}
+                        interval={0}
+                      />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: '#0f172a',
@@ -446,7 +454,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
                         }}
                         formatter={(val: any, _: any, item: any) => [
                           `${val} L/day (${item.payload.occupants} Occ · ${item.payload.lpcd} LPCD)`,
-                          `Flat ${item.payload.flat_id}`
+                          formatTowerLabel(item.payload.flat_id)
                         ]}
                       />
                       <Bar dataKey="daily_liters" radius={[0, 4, 4, 0]}>
@@ -516,7 +524,7 @@ export const AnalyticsView: React.FC<Props> = ({ trends = [], hourly = [] }) => 
               <span>Sub-Metered End-Use Attribution (7 Household Channels)</span>
             </h2>
             <p className="text-xs text-slate-400 mb-3">
-              Breakdown based on empirical audit data for Flat {selectedFlatId}.
+              Breakdown based on empirical audit data for {formatTowerLabel(selectedFlatId)}.
             </p>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">

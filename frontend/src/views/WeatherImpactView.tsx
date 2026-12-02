@@ -22,7 +22,8 @@ import {
 import {
   VILAASA_FLATS_LIST,
   VILAASA_FLAT_TIMESERIES,
-  VilaasaFlat
+  VilaasaFlat,
+  formatTowerLabel
 } from '../data/migsunVilaasaData';
 
 export const WeatherImpactView: React.FC = () => {
@@ -152,7 +153,7 @@ export const WeatherImpactView: React.FC = () => {
             >
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                  Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ)
+                  {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ)
                 </option>
               ))}
             </select>
@@ -258,7 +259,7 @@ export const WeatherImpactView: React.FC = () => {
               <span>Historical Telemetry: Consumption vs Ambient Temperature & Rainfall</span>
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Dual-axis multi-variable view for Flat {selectedFlatId} over {selectedRangeDays} monitored days.
+              Dual-axis multi-variable view for {formatTowerLabel(selectedFlatId)} over {selectedRangeDays} monitored days.
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs">
@@ -324,7 +325,7 @@ export const WeatherImpactView: React.FC = () => {
               <h2 className="text-base font-bold text-white">Climate Impact Simulator</h2>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              Simulate seasonal heatwaves or monsoon shifts for Flat {selectedFlatId}.
+              Simulate seasonal heatwaves or monsoon shifts for {formatTowerLabel(selectedFlatId)}.
             </p>
           </div>
 

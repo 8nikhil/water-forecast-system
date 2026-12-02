@@ -10,7 +10,7 @@ import {
   Users
 } from 'lucide-react';
 import { api } from '../services/api';
-import { VILAASA_FLATS_LIST, VILAASA_ACTIVITY_BENCHMARKS, VilaasaFlat } from '../data/migsunVilaasaData';
+import { VILAASA_FLATS_LIST, VILAASA_ACTIVITY_BENCHMARKS, VilaasaFlat, formatTowerLabel } from '../data/migsunVilaasaData';
 
 interface Props {
   onOpenCsvImport: () => void;
@@ -95,7 +95,7 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
             >
               {VILAASA_FLATS_LIST.map((f) => (
                 <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                  Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ)
+                  {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ)
                 </option>
               ))}
             </select>
@@ -140,7 +140,7 @@ export const ReportsView: React.FC<Props> = ({ onOpenCsvImport }) => {
               Comprehensive Residential Water &amp; End-Use Audit
             </h2>
             <p className="text-xs text-slate-400 print:text-slate-600 mt-1">
-              Issued for Flat {selectedFlatId} ({currentFlat.family_type} Household) • Sector ETA-2, Greater Noida
+              Issued for {formatTowerLabel(selectedFlatId)} ({currentFlat.family_type} Household) • Sector ETA-2, Greater Noida
             </p>
           </div>
 

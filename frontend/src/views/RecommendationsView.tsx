@@ -8,7 +8,7 @@ import {
   Home
 } from 'lucide-react';
 import { Recommendation } from '../types';
-import { VILAASA_FLATS_LIST, VilaasaFlat } from '../data/migsunVilaasaData';
+import { VILAASA_FLATS_LIST, VilaasaFlat, formatTowerLabel } from '../data/migsunVilaasaData';
 
 interface Props {
   recommendations: Recommendation[];
@@ -152,7 +152,7 @@ export const RecommendationsView: React.FC<Props> = () => {
           >
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id} className="bg-slate-900 text-white">
-                Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ · {f.lpcd} LPCD)
+                {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ · {f.lpcd} LPCD)
               </option>
             ))}
           </select>
@@ -193,7 +193,7 @@ export const RecommendationsView: React.FC<Props> = () => {
           </div>
 
           <div className="sm:border-l sm:border-slate-800 sm:pl-6 text-xs text-slate-400">
-            <span className="font-semibold text-slate-300 block mb-1">Target Scope (Flat {selectedFlatId}):</span>
+            <span className="font-semibold text-slate-300 block mb-1">Target Scope ({formatTowerLabel(selectedFlatId)}):</span>
             <div className="space-y-1 font-mono">
               <div className="flex justify-between">
                 <span>Family Profile:</span>

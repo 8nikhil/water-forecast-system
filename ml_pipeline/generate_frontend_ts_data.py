@@ -190,6 +190,10 @@ export interface VilaasaFlat {{
   end_use: VilaasaEndUseBreakdown;
 }}
 
+export function formatTowerLabel(flatId: string): string {{
+  return `Tower ${{flatId.replace('-', ' ')}}`;
+}}
+
 export interface FlatTimeseriesPoint {{
   date: string;
   short_date: string;

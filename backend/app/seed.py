@@ -65,7 +65,7 @@ def seed_database():
                 daily_target = float(occ * 86.0)
                 seeded_households.append(
                     Household(
-                        name=f"Flat {fid}",
+                        name=f"Tower {fid.replace('-', ' ')}",
                         address=f"Tower {fid.split('-')[0]}, Migsun Vilaasa",
                         district="Sector ETA-2, Greater Noida",
                         occupants=occ,
@@ -78,7 +78,7 @@ def seed_database():
         else:
             seeded_households = [
                 Household(
-                    name="Flat A-101",
+                    name="Tower A 101",
                     address="Tower A, Migsun Vilaasa",
                     district="Sector ETA-2, Greater Noida",
                     occupants=4,
@@ -97,7 +97,7 @@ def seed_database():
         resident_user = User(
             email="resident@aquapulse.io",
             hashed_password=hash_password("password123"),
-            full_name="Flat A-101 Resident",
+            full_name="Tower A 101 Resident",
             role="resident",
             household_id=hh1.id,
             is_active=True
@@ -132,7 +132,7 @@ def seed_database():
         db.flush()
         m1 = meters_batch[0]
 
-        print("[Seed] Synthesizing 90 days of realistic hourly water telemetry for Flat A-101...")
+        print("[Seed] Synthesizing 90 days of realistic hourly water telemetry for Tower A 101...")
         np.random.seed(42)
         random.seed(42)
 

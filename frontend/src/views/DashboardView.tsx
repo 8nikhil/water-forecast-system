@@ -33,7 +33,8 @@ import {
   VILAASA_FLAT_TIMESERIES,
   VILAASA_MODEL_METRICS,
   VilaasaFlat,
-  FlatTimeseriesPoint
+  FlatTimeseriesPoint,
+  formatTowerLabel
 } from '../data/migsunVilaasaData';
 
 interface Props {
@@ -111,7 +112,7 @@ export const DashboardView: React.FC<Props> = ({
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Real-time smart meter telemetry for Flat {selectedZoneId} ({selectedFlat.family_type} · {selectedFlat.occupants} Occupants) with Form-1A design benchmarks and trained {VILAASA_MODEL_METRICS.algorithm} predictions.
+            Real-time smart meter telemetry for {formatTowerLabel(selectedZoneId)} ({selectedFlat.family_type} · {selectedFlat.occupants} Occupants) with Form-1A design benchmarks and trained {VILAASA_MODEL_METRICS.algorithm} predictions.
           </p>
         </div>
 
@@ -125,7 +126,7 @@ export const DashboardView: React.FC<Props> = ({
           >
             {VILAASA_FLATS_LIST.map((f) => (
               <option key={f.flat_id} value={f.flat_id}>
-                Flat {f.flat_id} ({f.family_type} · {f.occupants} Occ - {f.tier})
+                {formatTowerLabel(f.flat_id)} ({f.family_type} · {f.occupants} Occ - {f.tier})
               </option>
             ))}
           </select>
@@ -169,7 +170,7 @@ export const DashboardView: React.FC<Props> = ({
         <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-sm hover:border-cyan-500/30 transition">
           <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
             <span className="font-semibold uppercase tracking-wider">
-              Flat {selectedZoneId} Demand
+              {formatTowerLabel(selectedZoneId)} Demand
             </span>
             <Droplets className="w-4 h-4 text-cyan-400" />
           </div>
@@ -247,7 +248,7 @@ export const DashboardView: React.FC<Props> = ({
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-cyan-400" />
-                Flat {selectedZoneId} Daily Consumption vs Form-1A Design Benchmark (86 LPCD)
+                {formatTowerLabel(selectedZoneId)} Daily Consumption vs Form-1A Design Benchmark (86 LPCD)
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Telemetry for Oct 01–30, 2026: Solid line is actual consumption, dashed green is Form-1A design limit ({selectedFlat.form1a_target_liters} L), purple is {VILAASA_MODEL_METRICS.algorithm} forecast.
@@ -444,7 +445,7 @@ export const DashboardView: React.FC<Props> = ({
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <PieChart className="w-4 h-4 text-cyan-400" />
-              Flat {selectedZoneId} Sub-Metered End-Use Breakdown
+              {formatTowerLabel(selectedZoneId)} Sub-Metered End-Use Breakdown
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
               MoEFCC Form-1A empirical sub-metered water distribution across 7 household consumption channels.
@@ -504,10 +505,10 @@ export const DashboardView: React.FC<Props> = ({
           <div>
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Users className="w-4 h-4 text-sky-400" />
-              Flat {selectedZoneId} — Complete Daily &amp; 30-Day Activity Breakdown ({selectedFlat.family_type} · {selectedFlat.occupants} Occupants)
+              {formatTowerLabel(selectedZoneId)} — Complete Daily &amp; 30-Day Activity Breakdown ({selectedFlat.family_type} · {selectedFlat.occupants} Occupants)
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Mean across all 120 flats: {VILAASA_MODEL_METRICS.mean_lpcd} LPCD ({VILAASA_MODEL_METRICS.weighted_lpcd} weighted LPCD). Flat {selectedZoneId} totals {selectedFlat.daily_liters} L/day ({selectedFlat.monthly_liters.toLocaleString()} L / 30d).
+              Mean across all 120 units: {VILAASA_MODEL_METRICS.mean_lpcd} LPCD ({VILAASA_MODEL_METRICS.weighted_lpcd} weighted LPCD). {formatTowerLabel(selectedZoneId)} totals {selectedFlat.daily_liters} L/day ({selectedFlat.monthly_liters.toLocaleString()} L / 30d).
             </p>
           </div>
         </div>
