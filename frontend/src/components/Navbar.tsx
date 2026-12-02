@@ -65,9 +65,7 @@ export const Navbar: React.FC<Props> = ({
     { id: 'conservation', label: 'Conservation Analytics', icon: ShieldCheck },
     { id: 'model-metrics', label: 'Model Diagnostics', icon: Cpu },
     { id: 'anomalies', label: 'Leak Alerts', icon: AlertTriangle, badge: activeAlertsCount > 0 ? activeAlertsCount : undefined },
-    { id: 'weather', label: 'Weather Impact', icon: CloudSun },
     { id: 'recommendations', label: 'Conservation Tips', icon: Lightbulb },
-    { id: 'reports', label: 'Audit Reports', icon: FileSpreadsheet },
     { id: 'community', label: 'Peer Community', icon: Users },
     { id: 'admin', label: 'Admin & Datasets', icon: ShieldAlert },
   ];

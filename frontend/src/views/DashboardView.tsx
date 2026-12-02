@@ -452,22 +452,6 @@ export const DashboardView: React.FC<Props> = ({
               </button>
 
               <button
-                onClick={() => onNavigate('weather')}
-                className="w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/40 text-left transition flex items-center justify-between group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 group-hover:scale-105 transition">
-                    <CloudSun className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold text-white block">Weather Impact</span>
-                    <span className="text-[10px] text-slate-400">Rainfall & temperature correlation</span>
-                  </div>
-                </div>
-                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition" />
-              </button>
-
-              <button
                 onClick={() => onNavigate('model-metrics')}
                 className="w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-indigo-500/40 text-left transition flex items-center justify-between group"
               >
