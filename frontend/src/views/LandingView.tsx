@@ -532,17 +532,6 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
 
           </div>
 
-          {/* Quick link to diagnostics */}
-          <div className="mt-8 text-center">
-            <button
-              onClick={() => navigateTo('model-metrics')}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1.5"
-            >
-              <span>Inspect full ML architecture, feature weights, and audit report</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
         </div>
       </section>
 
@@ -861,10 +850,10 @@ export const LandingView: React.FC<Props> = ({ onExploreApp, onOpenSimulator, on
               </p>
             </div>
             <button
-              onClick={() => navigateTo('model-metrics')}
+              onClick={() => navigateTo('forecasting')}
               className="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1.5 hover:underline pt-2 border-t border-slate-100"
             >
-              <span>View Benchmark Matrix & R² Metrics</span>
+              <span>Open Demand Forecasting</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>

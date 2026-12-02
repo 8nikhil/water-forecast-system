@@ -63,7 +63,6 @@ export const Navbar: React.FC<Props> = ({
     { id: 'analytics', label: 'Usage Trends', icon: BarChart3 },
     { id: 'forecasting', label: 'Demand Forecasting', icon: TrendingUp },
     { id: 'conservation', label: 'Conservation Analytics', icon: ShieldCheck },
-    { id: 'model-metrics', label: 'Model Diagnostics', icon: Cpu },
     { id: 'anomalies', label: 'Leak Alerts', icon: AlertTriangle, badge: activeAlertsCount > 0 ? activeAlertsCount : undefined },
     { id: 'recommendations', label: 'Conservation Tips', icon: Lightbulb },
     { id: 'community', label: 'Peer Community', icon: Users },
