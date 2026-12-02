@@ -6,7 +6,7 @@
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-v1.5+-F7931E.svg)](https://scikit-learn.org/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1.svg)](https://www.mysql.com/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
-[![Tests](https://img.shields.io/badge/Tests-65%2F65%20Passed%20(100%25)-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/Tests-58%2F58%20Passed%20(100%25)-brightgreen.svg)]()
 
 AquaPulse is an enterprise-grade predictive water analytics platform combining machine learning forecasting, real-time telemetry, automated anomaly detection, and data-grounded conservation roadmaps across **21 Indian metropolitan water boards** and municipal water grids.
 
@@ -17,11 +17,12 @@ AquaPulse is an enterprise-grade predictive water analytics platform combining m
 ```mermaid
 flowchart TD
     subgraph Frontend["Frontend Layer (React 18 + Vite + Tailwind CSS)"]
-        Dashboard["Overview Dashboard"]
-        PredictView["Forecast & What-If Simulator"]
-        AnalyticsView["Historical & Diurnal Telemetry"]
-        ConservView["Conservation & Anomaly Alerts"]
-        DiagnosticsView["Model Metrics & Audit"]
+        LandingView["Overview & Landing"]
+        Dashboard["Live Monitor (120 Units + Aggregate)"]
+        AnalyticsView["Usage Trends & Diurnal Telemetry"]
+        ForecastView["Demand Forecasting (Ridge)"]
+        ConservView["Conservation & Leak Alerts"]
+        AdminView["Admin & Datasets"]
     end
 
     subgraph Backend["Backend Gateway (FastAPI + Pydantic V2)"]
@@ -58,20 +59,22 @@ flowchart TD
 
 ## 📊 Machine Learning Benchmarks & Model Evaluation
 
-### 🏢 Migsun Vilaasa (Sector ETA-2, Greater Noida) — 20 Households Water Dataset
-The platform is calibrated on real household telemetry from the **Migsun Vilaasa** residential complex in Greater Noida:
-- **Scope**: 20 Flats (A-101 through D-301 across 4 residential towers)
-- **Time-Series Horizon**: 30-Day daily meter readings ($N = 600$ observations, October 2026)
-- **Regulatory Benchmark**: Vilaasa Form-1A Design Baseline of **86.0 LPCD** (Observed Mean: **86.09 LPCD**, Household Daily Mean: **356.74 Litres/day**)
-- **End-Use Distribution**: Sub-metered breakdown across Bathing (45%), Flushing (20%), Clothes Washing (15%), Utensils (10%), Cleaning (5%), Drinking (2.5%), and Cooking (2.5%).
+### 🏢 Migsun Vilaasa (Sector ETA-2, Greater Noida West) — 120-Unit Residential Water Dataset
+The platform is calibrated on household telemetry from the **Migsun Vilaasa** residential society in Greater Noida West:
+- **Scope**: **120 Separate Flats** (`Tower A 101` through `Tower D 605` across 4 residential towers, ~600 residents) plus an **All Towers Aggregate Average (120 Units)** (`ALL_VILAASA`) society-wide view
+- **Time-Series Horizon**: Training (`2026-10-08` to `2026-10-25`, 2,160 samples) & Holdout Test (`2026-10-26` to `2026-10-30`, 600 samples)
+- **Regulatory Benchmark**: MoEFCC Form-1A Design Baseline of **86.0 LPCD** (Observed Building Mean: **86.4 LPCD**, Weighted Mean: **86.63 LPCD**)
+- **Billing Slab**: Standard residential costing in **₹ INR** (`₹0.028 / Litre`, `₹28 / m³`)
+- **End-Use Distribution**: Sub-metered breakdown across Bathing (45%), Flushing (20%), Clothes Washing (15%), Utensils (10%), Cleaning (5%), Drinking (2.5%), and Cooking (2.5%)
 
-| Model | Algorithm | Test $R^2$ Score | MAE (Litres/Day) | RMSE (Litres/Day) | MAPE (%) | Status |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Ridge Regression (Champion)** | **L2 Regularized Model ($\alpha=1.0$)** | **0.9714 (97.14%)** | **17.60 L** | **22.19 L** | **5.43%** | **Deployed Champion** |
-| Linear Regression | Ordinary Least Squares (OLS) | 0.9663 (96.63%) | 18.59 L | 24.11 L | 5.52% | Benchmarked Baseline |
-| XGBoost Regressor | Extreme Gradient Boosting | 0.9633 (96.33%) | 19.53 L | 25.15 L | 6.22% | Benchmarked Alternative |
-| Gradient Boosting | Gradient Boosted Decision Trees | 0.9499 (94.99%) | 21.53 L | 29.39 L | 6.25% | Benchmarked Alternative |
-| Random Forest | 200-Tree Forest Ensemble | 0.9428 (94.28%) | 22.45 L | 31.41 L | 6.38% | Benchmarked Alternative |
+| Metric | Ridge Regression (Deployed Champion) |
+| :--- | :---: |
+| **Holdout $R^2$ Score** | **0.9804 (98.04%)** |
+| **Train $R^2$ Score / Gap** | **0.9839 (98.39%)** / **0.35% gap** |
+| **MAE (Litres/Day)** | **±11.03 L/day** |
+| **RMSE (Litres/Day)** | **14.86 L/day** |
+| **MAPE (%)** | **2.76%** |
+| **Durbin-Watson Statistic** | **1.715** |
 
 ---
 
@@ -138,19 +141,19 @@ AquaPulse underwent an empirical model audit to verify generalization without ov
 
 ## Key Features
 
-1. **Machine Learning Predictive Engine:**
-   * **Champion Algorithm:** Random Forest Regressor (200 trees, max depth 16).
-   * **Holdout Test Accuracy:** $R^2 = 99.83\%$, $\text{MAE} = 20.788\text{ MLD}$, $\text{RMSE} = 40.471\text{ MLD}$, $\text{MAPE} = 2.00\%$.
-   * **Forecasting Modes:** Single-day point prediction, recursive 7–30 day horizon, and calendar month volumetric budgets (MLD, MCM, and Billion Litres) with 95% confidence intervals.
-2. **Water Conservation & Anomaly Detection:**
-   * Grounded detection of non-revenue water (NRW) losses $> 30\%$, statistical demand surges ($Z > 2.2$), and rain-decoupling horticultural draw.
-   * Dynamic payback simulator estimating volumetric water recovery and financial cost savings.
-3. **Database Dual-Dialect Resilience:**
-   * Full MySQL 8.0 support with connection pooling, transaction rollbacks, and InnoDB foreign key constraints.
-   * Graceful zero-configuration SQLite fallback when MySQL is unconfigured.
-4. **Security & Physical Boundary Validation:**
-   * Strict validation rejecting inverted temperatures ($T_{\text{min}} > T_{\text{max}}$), negative rainfall, and uncalibrated cities.
-   * Parameterized queries blocking SQL injection attempts and sanitizing XSS inputs.
+1. **Humanized Residential UI & Sectional Auth:**
+   * Floating left navigation drawer with clean **Plus Jakarta Sans** & **DM Sans** typography (`tabular-nums` metrics), soft neutral Light Mode, and layered charcoal Dark Mode.
+   * Sectional **Residential** & **Admin** Log In / Sign Up (`nikhil.admin@aquapulse.io` / `Nikhil@2026` seeded admin account) with password visibility toggle.
+   * Focused active modules: **Overview**, **Live Monitor**, **Usage Trends**, **Demand Forecasting**, **Conservation Analytics**, **Leak Alerts**, **Conservation Tips**, **Peer Community**, and **Admin & Datasets**.
+2. **Machine Learning Predictive Engine:**
+   * **Residential Forecasting:** Ridge Regression calibrated across 120 Migsun Vilaasa flats ($R^2 = 0.9804$, $\text{MAE} = \pm 11.03\text{ L/day}$, $\text{MAPE} = 2.76\%$) with Actual vs. Predicted charts and model limitations.
+   * **Pan-India Grid Engine:** Random Forest Regressor (200 trees, $R^2 = 99.83\%$, $\text{MAE} = 20.788\text{ MLD}$) supporting 7–30 day forecasts with 95% confidence intervals.
+3. **Water Conservation & Anomaly Detection:**
+   * Evidence-backed leak review (detection timestamp, affected unit, estimated flow rate, inspection workflow) and live anomaly simulator.
+   * Practical conservation tips with monthly volume (`Litres/month`) and bill (`₹ INR`) savings estimates.
+4. **Database Dual-Dialect Resilience & Cloud Deployment:**
+   * Full MySQL 8.0 support with automatic zero-configuration SQLite fallback (`water_system.db`) and startup seeding.
+   * One-click free Render Blueprint deployment via [render.yaml](render.yaml) and multi-stage [Dockerfile](Dockerfile).
 
 ---
 
@@ -296,7 +299,7 @@ Access the application at `http://localhost:8000`.
 
 ## Automated Test Suite
 
-AquaPulse includes 65 automated tests covering model accuracy, API contracts, MySQL CRUD, and security attacks.
+AquaPulse includes 58 automated tests covering model accuracy, API contracts, MySQL/SQLite CRUD, and security validation.
 
 Run all tests:
 ```powershell
@@ -331,7 +334,7 @@ water-forecast-system/
 │   │   ├── components/             # Reusable UI widgets (Navbar, Alerts, SimulatorModal)
 │   │   ├── services/api.ts         # Axios API client connecting to FastAPI backend
 │   │   ├── types/                  # Strict TypeScript contracts for data payloads
-│   │   ├── views/                  # 7 specialized platform views (Landing, Forecast, etc.)
+│   │   ├── views/                  # 9 platform views (Landing, Dashboard, Analytics, Forecasting, etc.)
 │   │   ├── App.tsx                 # Root application router and layout shell
 │   │   └── index.css               # Tailwind & custom light theme styles
 │   ├── package.json                # Dependencies (React, Recharts, Lucide, Tailwind CSS)
