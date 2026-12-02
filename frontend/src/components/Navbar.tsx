@@ -316,26 +316,28 @@ export const Navbar: React.FC<Props> = ({
           } ${
             theme === 'light'
               ? 'bg-white/95 border-slate-200/90 text-slate-900'
-              : 'bg-slate-900/95 border-slate-800 text-slate-100'
+              : 'bg-[#212733]/96 border-[#343f54] text-slate-100'
           }`}
         >
           {/* Drawer Header */}
           <div className={`flex items-center justify-between px-5 h-16 border-b shrink-0 ${
-            theme === 'light' ? 'border-slate-200/80' : 'border-slate-800'
+            theme === 'light' ? 'border-slate-200/80' : 'border-[#343f54]'
           }`}>
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-600 via-sky-500 to-blue-400 p-0.5 flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-600 via-cyan-500 to-sky-400 p-0.5 flex items-center justify-center shadow-sm">
                 <div className={`w-full h-full rounded-[9px] flex items-center justify-center ${
-                  theme === 'light' ? 'bg-white' : 'bg-slate-950'
+                  theme === 'light' ? 'bg-white' : 'bg-[#1a202c]'
                 }`}>
-                  <Droplets className="w-4 h-4 text-cyan-500" />
+                  <Droplets className="w-4 h-4 text-sky-400" />
                 </div>
               </div>
               <div>
                 <span className={`font-extrabold text-sm tracking-tight block ${
-                  theme === 'light' ? 'text-slate-900' : 'text-white'
+                  theme === 'light' ? 'text-slate-900' : 'text-slate-100'
                 }`}>AquaPulse</span>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block">
+                <span className={`text-[10px] font-semibold uppercase tracking-wider block ${
+                  theme === 'light' ? 'text-sky-600' : 'text-sky-300'
+                }`}>
                   Migsun Vilaasa · 120 Units
                 </span>
               </div>
@@ -346,7 +348,7 @@ export const Navbar: React.FC<Props> = ({
               className={`p-1.5 rounded-lg transition ${
                 theme === 'light'
                   ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  : 'text-slate-300 hover:text-white hover:bg-[#2d3647]'
               }`}
             >
               <X className="w-4 h-4" />
@@ -355,7 +357,9 @@ export const Navbar: React.FC<Props> = ({
 
           {/* Section List */}
           <div className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
-            <p className="px-3 pb-1.5 pt-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <p className={`px-3 pb-1.5 pt-0.5 text-[10px] font-bold uppercase tracking-widest ${
+              theme === 'light' ? 'text-slate-400' : 'text-slate-300'
+            }`}>
               Platform Navigation
             </p>
             {navItems.map((item) => {
@@ -370,17 +374,17 @@ export const Navbar: React.FC<Props> = ({
                     isActive
                       ? theme === 'light'
                         ? 'bg-sky-50 text-sky-700 font-semibold shadow-[inset_3px_0_0_#0284c7]'
-                        : 'bg-cyan-500/15 text-cyan-300 font-semibold shadow-[inset_3px_0_0_#06b6d4]'
+                        : 'bg-sky-400/15 text-sky-200 font-semibold shadow-[inset_3px_0_0_#79bef5]'
                       : theme === 'light'
                         ? 'bg-transparent text-slate-600 font-medium hover:bg-slate-100/90 hover:text-slate-900'
-                        : 'bg-transparent text-slate-300 font-medium hover:bg-slate-800/70 hover:text-white'
+                        : 'bg-transparent text-slate-200 font-medium hover:bg-[#2b3446] hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <Icon className={`w-4 h-4 shrink-0 ${
                       isActive
-                        ? theme === 'light' ? 'text-sky-600' : 'text-cyan-400'
-                        : 'text-slate-400'
+                        ? theme === 'light' ? 'text-sky-600' : 'text-sky-300'
+                        : theme === 'light' ? 'text-slate-400' : 'text-slate-300'
                     }`} />
                     <span>{item.label}</span>
                   </div>
